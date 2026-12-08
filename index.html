@@ -3,165 +3,235 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cyber Training Portal</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<title>EXEH 27 Cyber Training</title>
+<meta name="description" content="Optional self-paced preparation for Exercise Event Horizon 2027 Cyber Track SIMEX players.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-/* VOICE everyday learning, for professionals
-   IDEA a route card: three packs as stations on the way to the SIMEX
-   PICTURE the route band, each station filling as modules are ticked
-   COLOUR navy ground band, paper body, teal for progress, amber for the SIMEX
-   TYPE Space Grotesk + Inter (same as the Pack slides)
-   LAYOUT route band across the top; below, start-here column beside the pack list; phone: route, start, packs */
-:root{color-scheme:light dark;--bg:light-dark(#F4F6F1,#0E1A27);--ink:light-dark(#16263A,#E8EEF0);--soft:light-dark(#4A5B6C,#A9BAC6);--card:light-dark(#FFFFFF,#152536);--line:light-dark(#D3DBD5,#26384B);--teal:light-dark(#136F64,#5FD1BD);--tealbg:light-dark(#E1F1EC,#173A39);--amber:#E8A33D;--navy:#0F1E2E}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE everyday learning for professionals, in the ICSci studio spirit
+   IDEA a range console: three packs as signal rings closing on the SIMEX
+   PICTURE concentric progress rings (Pack 1 outer, Pack 3 inner) around the days-to-SIMEX count
+   COLOUR graphite ground, aqua signal, amber for the SIMEX, rose for labs
+   TYPE Inter Tight 800 headings + Inter text, JetBrains Mono for figures only
+   LAYOUT laptop: copy left, rings right, then modules beside a side rail; phone: copy, rings, packs, rail */
+:root{color-scheme:dark;--bg:#0f141b;--panel:#161e28;--panel2:#1d2733;--line:#2b3746;--line2:#3c4a5c;--ink:#eef3f7;--mut:#a7b4c3;--aq:#6fe3cf;--aqbg:#173430;--am:#f5b54a;--ambg:#33291a;--ro:#ff9eb0;--robg:#34202a;--vi:#a8a2ff;--vibg:#24223d;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 'Inter',Arial,sans-serif;overflow-x:clip;margin:0}
-h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
-a{color:var(--teal)}
-.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 'Inter',system-ui,'Segoe UI',sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--aq)}
+h1,h2,h3{font-family:'Inter Tight','Inter',system-ui,sans-serif;letter-spacing:-.03em;margin:0;line-height:1.08}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--navy);color:#EEF3F1;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,4vw,44px))}
-.top .who{color:#8FB3C4;font-size:14px;margin:0 0 6px}
-.top h1{font-size:clamp(32px,4.4vw,50px);color:#F4F6F1}
-.top .sub{color:#B9CAD3;margin:8px 0 0;max-width:62ch}
-.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:clamp(24px,3vw,36px);position:relative}
-.stop{position:relative;padding-top:42px;padding-right:12px}
-.stop::before{content:"";position:absolute;left:0;right:0;top:15px;height:6px;background:#2A4157}
-.stop:last-child::before{right:auto;width:0}
-.stop .fill{position:absolute;left:0;top:15px;height:6px;background:var(--teal);width:0;transition:width .4s}
-.dot{position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:#1C3348;border:3px solid #3C5A74;display:grid;place-items:center;font:700 14px 'Space Grotesk',Arial;color:#DDE7EC;z-index:1}
-.stop.done .dot{background:#5FD1BD;border-color:#5FD1BD;color:#0F1E2E}
-.stop.simex .dot{background:var(--amber);border-color:var(--amber);color:#0F1E2E}
-.stop b{display:block;font:700 clamp(16px,1.6vw,20px)/1.2 'Space Grotesk',Arial;color:#F4F6F1}
-.stop span{display:block;font-size:14px;color:#A9C0CC}
-.stop .pct{color:#5FD1BD;font-weight:600;margin-top:2px}
-.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-.side{display:grid;gap:16px;position:sticky;top:16px}
-.side h2{font-size:22px;margin-bottom:8px}
-.side p{margin:0 0 8px;color:var(--soft);font-size:15px}
-.side ul{margin:0;padding-left:18px;color:var(--soft);font-size:15px}
-.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px 'Inter',Arial;text-decoration:none;cursor:pointer}
-.btn.primary{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#0E1A27)}
-.btn.tbc{opacity:.7;cursor:default}
-.btn:focus-visible,.check:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.tab{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px 'Inter',Arial;cursor:pointer}
-.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.packhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
-.packhead h2{font-size:clamp(26px,3vw,36px)}
-.packhead p{margin:6px 0 0;color:var(--soft);max-width:60ch}
-.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;width:200px;max-width:100%}
-.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .4s}
-.meta{font-size:14px;color:var(--soft);white-space:nowrap}
+/* nav */
+.nav{background:#121922;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#121922;z-index:21}
+.nav .wrap{display:flex;align-items:center;gap:24px;min-height:62px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:800 18px 'Inter Tight',sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.brand svg{width:30px;height:30px;flex:none}
+.links{display:flex;gap:20px;flex-wrap:wrap}
+.links a{color:var(--mut);text-decoration:none;font-size:14px}
+.links a:hover{color:var(--ink)}
+.status{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mut)}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--aq)}
+/* hero */
+.hero{position:relative;isolation:isolate;padding-block:clamp(28px,5vw,60px);border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0 0 0 auto;width:60%;z-index:-1;background:repeating-linear-gradient(0deg,#6fe3cf10 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,#6fe3cf10 0 1px,transparent 1px 28px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+.kicker{font-size:14px;color:var(--aq);font-weight:600;margin:0 0 12px}
+.hero h1{font-size:clamp(36px,5.2vw,64px);font-weight:800}
+.lede{color:var(--mut);font-size:17px;max-width:52ch;margin:16px 0 26px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:560px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font:700 clamp(24px,3vw,32px)/1 var(--mono);color:var(--ink)}
+.stat span{display:block;font-size:13px;color:var(--mut);margin-top:6px}
+.stat.sim b{color:var(--am)}
+.scope{position:relative;width:100%;max-width:440px;aspect-ratio:1;justify-self:center}
+.scope svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:14px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* body */
+.main{padding-block:clamp(28px,4vw,48px)}
+.main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:28px;align-items:start}
+.packnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.pk{text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;cursor:pointer;position:relative;overflow:hidden;min-height:44px}
+.pk:hover{border-color:var(--line2)}
+.pk[aria-selected=true]{background:var(--panel2);border-color:var(--pc);box-shadow:0 0 0 1px var(--pc) inset}
+.pk .n{font:700 12px var(--mono);color:var(--pc)}
+.pk b{display:block;font:800 19px 'Inter Tight',sans-serif;letter-spacing:-.02em;margin:2px 0 8px}
+.pk .meter{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.pk .meter i{display:block;height:100%;background:var(--pc);width:0;transition:width .4s}
+.pk small{display:block;font-size:12.5px;color:var(--mut);margin-top:6px}
+.packhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.packhead h2{font-size:clamp(26px,3vw,36px);font-weight:800}
+.packhead p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+.time{font:500 13px var(--mono);color:var(--mut);white-space:nowrap}
 .mods{display:grid;gap:12px}
-.mod{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
-.check{width:28px;height:28px;margin-top:2px;border-radius:7px;border:2px solid var(--teal);background:transparent;display:grid;place-items:center;cursor:pointer;color:transparent;font-size:18px;line-height:1}
-.mod.done .check{background:var(--teal);color:light-dark(#fff,#0E1A27)}
-.mod h3{font-size:19px}
-.mod.done h3{color:var(--soft)}
-.mod .row{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
-.mod p{margin:4px 0 10px;color:var(--soft);font-size:15px}
-.links{display:flex;gap:8px;flex-wrap:wrap}
-.kind{font-size:13px;font-weight:600;color:var(--teal);background:var(--tealbg);padding:2px 8px;border-radius:999px;white-space:nowrap}
-.note{font-size:13px;color:var(--soft);margin-top:14px}
-footer{font-size:13px;color:var(--soft)}
-@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static}}
-@media(max-width:600px){.route{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}.stop:nth-child(2)::before{right:auto;width:0}}
-@media(prefers-reduced-motion:reduce){.stop .fill,.bar i{transition:none}}
+.mod{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;transition:border-color .2s}
+.mod.done{border-left-color:var(--pc);background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 9%,var(--panel)),var(--panel) 60%)}
+.mod .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
+.chip{font:700 11.5px var(--mono);padding:3px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+.c-video{color:var(--aq);background:var(--aqbg);border-color:#6fe3cf55}
+.c-slides{color:var(--vi);background:var(--vibg);border-color:#a8a2ff55}
+.c-lab{color:var(--ro);background:var(--robg);border-color:#ff9eb055}
+.c-cases{color:var(--am);background:var(--ambg);border-color:#f5b54a55}
+.mod h3{font-size:20px;font-weight:800}
+.mod p{margin:2px 0 10px;color:var(--mut);font-size:15px}
+.mod .links2{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink);font:600 14px 'Inter',sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--aq);color:var(--aq)}
+.btn.tbc{color:var(--mut);border-style:dashed;cursor:default}
+.btn.tbc:hover{border-color:var(--line2);color:var(--mut)}
+.mark{align-self:start;grid-row:2/4;grid-column:2;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font:600 14px 'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+.mod.done .mark{background:var(--pc);border-color:var(--pc);color:#0f141b}
+.btn:focus-visible,.mark:focus-visible,.pk:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+.rail{display:grid;gap:14px;position:sticky;top:80px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h2{font-size:20px;font-weight:800;margin-bottom:10px}
+.panel p{margin:0 0 10px;color:var(--mut);font-size:15px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;font-size:15px;color:var(--mut)}
+.steps li::before{content:counter(s);font:700 13px var(--mono);color:var(--bg);background:var(--aq);width:24px;height:24px;border-radius:7px;display:grid;place-items:center;margin-top:1px}
+code{font:500 13px var(--mono);color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.req div{background:var(--panel2);border-radius:9px;padding:10px 12px}
+.req b{display:block;font:700 18px var(--mono)}
+.req span{font-size:12.5px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+footer{border-top:1px solid var(--line);padding-block:22px;font-size:13px;color:var(--mut)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.scope{max-width:340px}.main .wrap{grid-template-columns:minmax(0,1fr)}.rail{position:static}}
+@media(max-width:600px){.links,.status{display:none}.packnav{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{padding:12px}.mod{grid-template-columns:minmax(0,1fr)}.mark{grid-row:auto;grid-column:1;justify-self:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="band top"><div class="wrap">
-<p class="who">Exercise Event Horizon 2027 · Cyber Track</p>
-<h1>Cyber training portal</h1>
-<p class="sub">Optional preparation for SIMEX players. Work through the three packs at your own pace; tick each part as you finish it. Nothing is handed in.</p>
-<div class="route" id="route"></div>
+<header class="nav pad"><div class="wrap">
+<a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="#173430" stroke="#6fe3cf"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#6fe3cf" stroke-width="1.6" stroke-dasharray="36 18"/><circle cx="16" cy="16" r="3.2" fill="#f5b54a"/></svg>EXEH 27 Cyber Training</a>
+<nav class="links" aria-label="Sections"><a href="#packs">Packs</a><a href="#setup">Lab set-up</a><a href="#help">Help</a></nav>
+<span class="status">Optional · self-paced</span>
 </div></header>
 
-<main class="band"><div class="wrap main">
-<aside class="side">
-<div class="panel">
-<h2>Start here</h2>
-<p>You need a laptop with 16 GB RAM, about 100 GB free disk, virtualisation switched on, and permission to install VirtualBox.</p>
-<div class="links" style="margin:12px 0"><a class="btn primary tbc" aria-disabled="true">Downloads folder (OneDrive link TBC)</a></div>
-<p>Without a laptop that runs virtual machines you can still use every slide and video.</p>
+<section class="hero pad" id="top"><div class="wrap">
+<div>
+<p class="kicker">Exercise Event Horizon 2027 · Cyber Track</p>
+<h1>Get range-ready before the SIMEX.</h1>
+<p class="lede">Three short packs on detection, incident response and forensics. Work through them at your own pace and mark each part done. Nothing is handed in.</p>
+<div class="stats">
+<div class="stat"><b id="sDone">0/14</b><span>parts done</span></div>
+<div class="stat"><b id="sLeft">17 h</b><span>study left</span></div>
+<div class="stat sim"><b id="sDays">–</b><span>days to SIMEX</span></div>
 </div>
-<div class="panel">
-<h2>Set up the labs</h2>
-<ul>
-<li>Install VirtualBox (virtualbox.org).</li>
-<li>Import each .ova file: File › Import Appliance.</li>
-<li>Set each machine's network to Host-only Adapter.</li>
-<li>Run one lab at a time.</li>
-</ul>
 </div>
+<div>
+<div class="scope" id="scope" role="img" aria-label="Progress rings for the three packs"></div>
+<div class="legend" id="legend"></div>
+</div>
+</div></section>
+
+<main class="main pad"><div class="wrap">
+<section id="packs" aria-label="Training packs">
+<div class="packnav" role="tablist" id="packnav"></div>
+<div id="pack"></div>
+<p class="note">Your progress is saved in this browser only. Buttons with a dashed edge are placeholders until the files are uploaded.</p>
+</section>
+<aside class="rail">
 <div class="panel">
+<h2>You will need</h2>
+<div class="req"><div><b>16 GB</b><span>laptop RAM</span></div><div><b>100 GB</b><span>free disk</span></div></div>
+<p>Virtualisation switched on and permission to install VirtualBox. Without them you can still use every slide and video.</p>
+<span class="btn tbc" aria-disabled="true">Downloads folder · link TBC</span>
+</div>
+<div class="panel" id="setup">
+<h2>Lab set-up</h2>
+<ol class="steps">
+<li><span>Install VirtualBox from <code>virtualbox.org</code>.</span></li>
+<li><span>Import each <code>.ova</code> file: File › Import Appliance.</span></li>
+<li><span>Set every machine's network to Host-only Adapter.</span></li>
+<li><span>Run one lab at a time; three machines at once will stall a 16 GB laptop.</span></li>
+</ol>
+</div>
+<div class="panel" id="help">
 <h2>Help</h2>
-<p>Stuck on a lab? Contact the Cyber Track team: contact details TBC.</p>
-<button class="btn" id="reset" type="button">Clear my ticks</button>
+<p>Stuck on a lab? Contact the Cyber Track team: details TBC.</p>
+<button class="btn" id="reset" type="button">Clear my progress</button>
 </div>
 </aside>
-
-<section aria-label="Training packs">
-<div class="tabs" role="tablist" id="tabs"></div>
-<div id="pack"></div>
-<p class="note">Your ticks are saved only in this browser. Links marked TBC are placeholders until the files are uploaded.</p>
-</section>
 </div></main>
 
-<footer class="band"><div class="wrap">UNCLASSIFIED · EXEH 27 Cyber Track · SIMEX 26–28 January 2027, Up Park Camp</div></footer>
+<footer class="pad"><div class="wrap">UNCLASSIFIED · EXEH 27 Cyber Track · SIMEX 26–28 January 2027, Up Park Camp</div></footer>
 
 <script>
 {
 const SO='https://onlinetraining.securityonionsolutions.com';
 const YT='https://www.youtube.com/channel/UCNBFTyYCdjT5hnm7uW25vGQ';
 const packs=[
- {id:'p1',name:'Pack 1',title:'Detection',sum:'Security Onion, threat hunting and vulnerability scanning with Greenbone.',time:'About 7 hours',mods:[
-  {id:'p1m1',t:'Security Onion Essentials',k:'Video',time:'2 h 30',d:'Free official course from Security Onion Solutions, then the console tour in the slides.',links:[['Essentials course',SO],['Security Onion videos',YT],['Pack 1 slides (link TBC)','']]},
-  {id:'p1m2',t:'Threat hunting and triage',k:'Slides',time:'1 h',d:'Hunt from a hypothesis, triage alerts with four questions, report in the SIMEX eight-item format.',links:[['Pack 1 slides (link TBC)','']]},
-  {id:'p1m3',t:'Vulnerability scanning with Greenbone',k:'Slides',time:'45 min',d:'From target to report, ranking findings by severity and exposure, and the scanning rules.',links:[['Pack 1 slides (link TBC)','']]},
-  {id:'p1m4',t:'Lab 1: Hunt in Security Onion',k:'Lab',time:'1 h 30',d:'Import practice captures, triage two alerts, test two hypotheses, write two findings.',links:[['Lab guide (link TBC)','']]},
-  {id:'p1m5',t:'Lab 2: Scan with Greenbone',k:'Lab',time:'1 h',d:'Scan the practice target, read the report and rank a top-five fix list.',links:[['Lab guide (link TBC)','']]}]},
- {id:'p2',name:'Pack 2',title:'Incident response',sum:'The response lifecycle, containment and recovery, and cases drawn from the SIMEX incidents.',time:'About 5 hours',mods:[
-  {id:'p2m1',t:'The incident response lifecycle',k:'Slides',time:'1 h',d:'Preparation, identification, containment, eradication, recovery and lessons learned.',links:[['Pack 2 slides (link TBC)','']]},
-  {id:'p2m2',t:'Containment, eradication and recovery',k:'Slides',time:'1 h',d:'Choosing a proportionate containment, removing the threat and proving it is gone before recovery.',links:[['Pack 2 slides (link TBC)','']]},
-  {id:'p2m3',t:'Incident case studies',k:'Cases',time:'1 h 30',d:'Directory attacks, a defaced website, phishing and malware, each with questions to work through.',links:[['Case studies (link TBC)','']]},
-  {id:'p2m4',t:'Lab 3: Work a case end to end',k:'Lab',time:'1 h 30',d:'Take one case from first report to recovery advice, using the SIMEX reporting format.',links:[['Lab guide (link TBC)','']]}]},
- {id:'p3',name:'Pack 3',title:'Digital forensics',sum:'Evidence handling, disk forensics with Autopsy and network forensics with Wireshark.',time:'About 5 hours',mods:[
-  {id:'p3m1',t:'Evidence handling and chain of custody',k:'Slides',time:'1 h',d:'Collecting, hashing and logging evidence so it stands up for the national CERT and law enforcement.',links:[['Pack 3 slides (link TBC)','']]},
-  {id:'p3m2',t:'Disk forensics and timelines',k:'Slides',time:'1 h',d:'What a disk image holds and how Autopsy builds a timeline from it.',links:[['Pack 3 slides (link TBC)','']]},
-  {id:'p3m3',t:'Network forensics with Wireshark',k:'Slides',time:'45 min',d:'Following a conversation, spotting beaconing and data leaving the network.',links:[['Pack 3 slides (link TBC)','']]},
-  {id:'p3m4',t:'Lab 4: Autopsy on a practice image',k:'Lab',time:'1 h 15',d:'Find what the attacker left behind and record it with a hash and custody entry.',links:[['Lab guide (link TBC)','']]},
-  {id:'p3m5',t:'Lab 5: Wireshark on practice captures',k:'Lab',time:'1 h',d:'Trace a command-and-control conversation and a file leaving the network.',links:[['Lab guide (link TBC)','']]}]}
+ {id:'p1',n:'01',title:'Detection',c:'#6fe3cf',sum:'Security Onion, threat hunting and vulnerability scanning with Greenbone.',mods:[
+  {id:'p1m1',t:'Security Onion Essentials',k:'Video',h:2.5,d:'The free official course from Security Onion Solutions, then the console tour in the slides.',links:[['Essentials course',SO],['Security Onion videos',YT],['Pack 1 slides','']]},
+  {id:'p1m2',t:'Threat hunting and triage',k:'Slides',h:1,d:'Hunt from a hypothesis, triage alerts with four questions and report in the SIMEX eight-item format.',links:[['Pack 1 slides','']]},
+  {id:'p1m3',t:'Vulnerability scanning with Greenbone',k:'Slides',h:.75,d:'From target to report, ranking findings by severity and exposure, and the scanning rules.',links:[['Pack 1 slides','']]},
+  {id:'p1m4',t:'Lab 1: Hunt in Security Onion',k:'Lab',h:1.5,d:'Import practice captures, triage two alerts, test two hypotheses and write two findings.',links:[['Lab guide','']]},
+  {id:'p1m5',t:'Lab 2: Scan with Greenbone',k:'Lab',h:1,d:'Scan the practice target, read the report and rank a top-five fix list.',links:[['Lab guide','']]}]},
+ {id:'p2',n:'02',title:'Incident response',c:'#a8a2ff',sum:'The response lifecycle, containment and recovery, and cases drawn from the SIMEX incidents.',mods:[
+  {id:'p2m1',t:'The incident response lifecycle',k:'Slides',h:1,d:'Preparation, identification, containment, eradication, recovery and lessons learned.',links:[['Pack 2 slides','']]},
+  {id:'p2m2',t:'Containment, eradication and recovery',k:'Slides',h:1,d:'Choosing a proportionate containment, removing the threat and proving it is gone before recovery.',links:[['Pack 2 slides','']]},
+  {id:'p2m3',t:'Incident case studies',k:'Cases',h:1.5,d:'Directory attacks, a defaced website, phishing and malware, each with questions to work through.',links:[['Case studies','']]},
+  {id:'p2m4',t:'Lab 3: Work a case end to end',k:'Lab',h:1.5,d:'Take one case from first report to recovery advice, using the SIMEX reporting format.',links:[['Lab guide','']]}]},
+ {id:'p3',n:'03',title:'Digital forensics',c:'#ff9eb0',sum:'Evidence handling, disk forensics with Autopsy and network forensics with Wireshark.',mods:[
+  {id:'p3m1',t:'Evidence handling and chain of custody',k:'Slides',h:1,d:'Collecting, hashing and logging evidence so it stands up for the national CERT and law enforcement.',links:[['Pack 3 slides','']]},
+  {id:'p3m2',t:'Disk forensics and timelines',k:'Slides',h:1,d:'What a disk image holds and how Autopsy builds a timeline from it.',links:[['Pack 3 slides','']]},
+  {id:'p3m3',t:'Network forensics with Wireshark',k:'Slides',h:.75,d:'Following a conversation, spotting beaconing and data leaving the network.',links:[['Pack 3 slides','']]},
+  {id:'p3m4',t:'Lab 4: Autopsy on a practice image',k:'Lab',h:1.25,d:'Find what the attacker left behind and record it with a hash and custody entry.',links:[['Lab guide','']]},
+  {id:'p3m5',t:'Lab 5: Wireshark on practice captures',k:'Lab',h:1,d:'Trace a command-and-control conversation and a file leaving the network.',links:[['Lab guide','']]}]}
 ];
+const KEY='exeh27-training-progress';
 let done={};
-try{done=JSON.parse(localStorage.getItem('exeh27-portal')||'{}')||{}}catch(e){done={}}
-const save=()=>{try{localStorage.setItem('exeh27-portal',JSON.stringify(done))}catch(e){}};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pct=p=>Math.round(100*p.mods.filter(m=>done[m.id]).length/p.mods.length);
+const frac=p=>p.mods.filter(m=>done[m.id]).length/p.mods.length;
+const hrs=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return M?(H?`${H} h ${M}`:`${M} min`):`${H} h`};
 let cur='p1';
-function route(){
- const r=document.getElementById('route');
- r.innerHTML=packs.map((p,i)=>{const v=pct(p);return `<div class="stop${v===100?' done':''}"><div class="fill" style="width:${v}%"></div><div class="dot">${v===100?'✓':i+1}</div><b>${esc(p.title)}</b><span>${esc(p.name)} · ${esc(p.time)}</span><span class="pct">${v}% done</span></div>`}).join('')+
- `<div class="stop simex"><div class="dot">▶</div><b>SIMEX</b><span>26–28 January 2027</span><span>Up Park Camp</span></div>`;
+function stats(){
+ const all=packs.flatMap(p=>p.mods),d=all.filter(m=>done[m.id]);
+ document.getElementById('sDone').textContent=`${d.length}/${all.length}`;
+ const left=all.filter(m=>!done[m.id]).reduce((a,m)=>a+m.h,0);
+ document.getElementById('sLeft').textContent=`${Math.ceil(left)} h`;
+ const t=new Date(),today=new Date(t.getFullYear(),t.getMonth(),t.getDate()),sim=new Date(2027,0,26);
+ const days=Math.round((sim-today)/864e5);
+ document.getElementById('sDays').textContent=days>0?String(days):(days>=-2?'Now':'Done');
 }
-function tabs(){
- document.getElementById('tabs').innerHTML=packs.map(p=>`<button class="tab" role="tab" id="t-${p.id}" aria-selected="${p.id===cur}" data-p="${p.id}">${esc(p.name)}: ${esc(p.title)}</button>`).join('');
+function scope(){
+ const s=document.getElementById('scope'),W=s.clientWidth||340,cx=W/2,cy=W/2;
+ const rings=packs.map((p,i)=>({p,r:W*(0.44-i*0.105),f:frac(p)}));
+ const sw=Math.max(10,W*0.045);
+ let svg=`<svg viewBox="0 0 ${W} ${W}" aria-hidden="true">`;
+ for(let k=1;k<=4;k++){svg+=`<circle cx="${cx}" cy="${cy}" r="${W*0.12*k}" fill="none" stroke="#6fe3cf" stroke-opacity=".08"/>`}
+ svg+=`<line x1="${cx}" y1="${cy-W*.49}" x2="${cx}" y2="${cy+W*.49}" stroke="#6fe3cf" stroke-opacity=".08"/><line x1="${cx-W*.49}" y1="${cy}" x2="${cx+W*.49}" y2="${cy}" stroke="#6fe3cf" stroke-opacity=".08"/>`;
+ rings.forEach(({p,r,f})=>{const C=2*Math.PI*r;
+  svg+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2b3746" stroke-width="${sw}"/>`;
+  svg+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${p.c}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})" style="transition:stroke-dasharray .5s"/>`;
+  if(f===0)svg+=`<circle cx="${cx}" cy="${cy-r}" r="${sw*.28}" fill="${p.c}"/>`;});
+ const d=document.getElementById('sDays').textContent;
+ svg+=`<text x="${cx}" y="${cy+W*.02}" text-anchor="middle" fill="#f5b54a" font-family="JetBrains Mono,monospace" font-weight="700" font-size="${W*.11}">${esc(d)}</text>`;
+ svg+=`<text x="${cx}" y="${cy+W*.085}" text-anchor="middle" fill="#a7b4c3" font-family="Inter,sans-serif" font-size="${Math.max(13,W*.036)}">days to SIMEX</text></svg>`;
+ s.innerHTML=svg;
+ document.getElementById('legend').innerHTML=packs.map(p=>`<span><i style="background:${p.c}"></i>${esc(p.title)} ${Math.round(frac(p)*100)}%</span>`).join('');
+}
+function nav(){
+ document.getElementById('packnav').innerHTML=packs.map(p=>{const f=frac(p),h=p.mods.reduce((a,m)=>a+m.h,0);return `<button class="pk" role="tab" aria-selected="${p.id===cur}" data-p="${p.id}" style="--pc:${p.c}"><span class="n">PACK ${p.n}</span><b>${esc(p.title)}</b><div class="meter"><i style="width:${Math.round(f*100)}%"></i></div><small>${p.mods.filter(m=>done[m.id]).length} of ${p.mods.length} done · about ${hrs(h)}</small></button>`}).join('');
 }
 function pack(){
- const p=packs.find(x=>x.id===cur),v=pct(p);
- document.getElementById('pack').innerHTML=`<div class="panel"><div class="packhead"><div><h2>${esc(p.name)}: ${esc(p.title)}</h2><p>${esc(p.sum)}</p></div><div><div class="meta">${p.mods.filter(m=>done[m.id]).length} of ${p.mods.length} done · ${esc(p.time)}</div><div class="bar"><i style="width:${v}%"></i></div></div></div><div class="mods">`+
- p.mods.map(m=>`<div class="mod${done[m.id]?' done':''}"><button class="check" type="button" role="checkbox" aria-checked="${!!done[m.id]}" aria-label="Mark ${esc(m.t)} done" data-m="${m.id}">✓</button><div><div class="row"><h3>${esc(m.t)}</h3><span class="meta"><span class="kind">${esc(m.k)}</span> ${esc(m.time)}</span></div><p>${esc(m.d)}</p><div class="links">${m.links.map(([l,u])=>u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`:`<span class="btn tbc" aria-disabled="true">${esc(l)}</span>`).join('')}</div></div></div>`).join('')+`</div></div>`;
+ const p=packs.find(x=>x.id===cur),h=p.mods.reduce((a,m)=>a+m.h,0);
+ document.getElementById('pack').innerHTML=`<div class="packhead"><div><h2>Pack ${p.n}: ${esc(p.title)}</h2><p>${esc(p.sum)}</p></div><span class="time">About ${hrs(h)}</span></div><div class="mods">`+
+ p.mods.map(m=>{const k=m.k.toLowerCase();return `<article class="mod${done[m.id]?' done':''}" style="--pc:${p.c}"><div class="top"><span class="chip c-${k}">${esc(m.k)}</span><span class="time">${hrs(m.h)}</span></div><div><h3>${esc(m.t)}</h3><p>${esc(m.d)}</p><div class="links2">${m.links.map(([l,u])=>u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`:`<span class="btn tbc" aria-disabled="true">${esc(l)} · link TBC</span>`).join('')}</div></div><button class="mark" type="button" aria-pressed="${!!done[m.id]}" data-m="${m.id}">${done[m.id]?'✓ Done':'Mark done'}</button></article>`}).join('')+`</div>`;
 }
-function all(){route();tabs();pack()}
-document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;cur=b.dataset.p;try{history.replaceState(null,'','#'+cur)}catch(x){}tabs();pack()});
-document.getElementById('pack').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;done[b.dataset.m]=!done[b.dataset.m];if(!done[b.dataset.m])delete done[b.dataset.m];save();route();pack();const nb=document.querySelector(`[data-m="${b.dataset.m}"]`);if(nb)nb.focus()});
+function all(){stats();scope();nav();pack()}
+document.getElementById('packnav').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;cur=b.dataset.p;try{history.replaceState(null,'','#'+cur)}catch(x){}nav();pack()});
+document.getElementById('pack').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const id=b.dataset.m;if(done[id])delete done[id];else done[id]=true;save();stats();scope();nav();pack();const nb=document.querySelector(`[data-m="${id}"]`);if(nb)nb.focus()});
 document.getElementById('reset').addEventListener('click',()=>{done={};save();all()});
-const fromHash=()=>{const h=location.hash.slice(1);if(packs.some(p=>p.id===h)){cur=h}};
-window.addEventListener('hashchange',()=>{fromHash();tabs();pack()});
-fromHash();
-all();
+const fromHash=()=>{const h=location.hash.slice(1);if(packs.some(p=>p.id===h))cur=h};
+window.addEventListener('hashchange',()=>{fromHash();nav();pack()});
+const ro=new ResizeObserver(()=>scope());ro.observe(document.getElementById('scope'));
+fromHash();all();
 }
 </script>
 </body>
