@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab Set-up · EXEH 27 Cyber Training</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav pad"><div class="wrap">
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="#173430" stroke="#6fe3cf"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#6fe3cf" stroke-width="1.6" stroke-dasharray="36 18"/><circle cx="16" cy="16" r="3.2" fill="#f5b54a"/></svg><span>EXEH 27 Cyber Training</span></a>
+<nav class="links" aria-label="Pages"><a href="index.html">Packs</a><a href="setup.html" aria-current="page">Lab set-up</a><a href="help.html">Help</a></nav>
+</div></header>
+
+<section class="phead pad"><div class="wrap">
+<p class="kicker">Do this once, before your first lab</p>
+<h1>Lab set-up</h1>
+<p class="lede">Every lab runs in a virtual machine on your own laptop, on a private network that cannot reach your work network or the internet. Set-up takes about 45 minutes, most of it downloading.</p>
+</div></section>
+
+<main class="section pad"><div class="wrap">
+<div class="req">
+<div><b>16 GB</b><span>laptop RAM</span></div>
+<div><b>100 GB</b><span>free disk space</span></div>
+<div><b>VT-x / AMD-V</b><span>virtualisation on in the BIOS</span></div>
+<div><b>Admin rights</b><span>to install VirtualBox</span></div>
+</div>
+
+<div class="cols">
+<section aria-labelledby="stepsT">
+<h2 id="stepsT" style="font-size:28px;font-weight:800;margin-bottom:16px">Step by step</h2>
+<ol class="steps">
+<li><div><h3>Download the files</h3><p>Open the downloads folder and save every file to one folder on your laptop. The virtual machine files are large; use a fast connection.</p><p style="margin-top:10px"><span class="btn tbc" aria-disabled="true">Downloads folder · link TBC</span></p></div></li>
+<li><div><h3>Install VirtualBox</h3><p>Download it free from <code>virtualbox.org</code> and install it with the default options.</p></div></li>
+<li><div><h3>Check the host-only network</h3><p>In VirtualBox open File › Tools › Network Manager (or Host-only Networks). Make sure one host-only network exists; create one if the list is empty.</p></div></li>
+<li><div><h3>Import each virtual machine</h3><p>File › Import Appliance, choose a <code>.ova</code> file, then Finish. Repeat for each one.</p></div></li>
+<li><div><h3>Set the network to Host-only</h3><p>For every machine: Settings › Network › Adapter 1 › Attached to: Host-only Adapter. Turn off any other adapter.</p></div></li>
+<li><div><h3>Start a machine and note its address</h3><p>Start only the machines the lab needs. When the console shows an IP address, open <code>https://&lt;that address&gt;</code> in your laptop's browser and accept the certificate warning. Log in with the details on the login sheet.</p></div></li>
+</ol>
+</section>
+
+<div style="display:grid;gap:20px">
+<div class="panel">
+<h2>What you download</h2>
+<div class="scroll"><table class="files">
+<thead><tr><th>File</th><th>What it is</th><th>Used in</th></tr></thead>
+<tbody>
+<tr><td>EXEH27-SO-Import.ova</td><td>Security Onion, ready to use</td><td>Lab 1</td></tr>
+<tr><td>EXEH27-Greenbone.ova</td><td>Greenbone vulnerability scanner</td><td>Lab 2</td></tr>
+<tr><td>EXEH27-Target.ova</td><td>Deliberately vulnerable practice target</td><td>Lab 2</td></tr>
+<tr><td>EXEH27-Pack1-captures.zip</td><td>Practice packet captures</td><td>Labs 1 and 5</td></tr>
+<tr><td>Login sheet</td><td>Usernames and passwords for the machines</td><td>All labs</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-bottom:0">Pack 3 files (forensics image and tools) are added with Pack 3.</p>
+</div>
+<div class="panel">
+<h2>Which machines each lab needs</h2>
+<ul class="dates">
+<li><b>Lab 1</b><span>Security Onion only</span></li>
+<li><b>Lab 2</b><span>Greenbone and the practice target; shut Security Onion down first</span></li>
+<li><b>Labs 3–5</b><span>Listed in each lab guide</span></li>
+</ul>
+<p class="note" style="margin-bottom:0">Run one lab at a time. Three machines at once will stall a 16 GB laptop.</p>
+</div>
+<div class="panel">
+<h2>If something goes wrong</h2>
+<div class="fix">
+<div><b>“VT-x is disabled” or the machine will not start</b><span>Turn on virtualisation in your laptop's BIOS or UEFI settings, then restart.</span></div>
+<div><b>“Not enough memory”</b><span>Close other machines and large apps such as Teams or browsers with many tabs.</span></div>
+<div><b>The web page will not open</b><span>Check the adapter is Host-only, the machine has finished starting, and you typed https.</span></div>
+<div><b>No alerts after importing captures</b><span>Change the time range to the capture dates on the login sheet.</span></div>
+</div>
+<p style="margin:14px 0 0"><a class="btn" href="help.html">Still stuck? Get help</a></p>
+</div>
+</div>
+</div>
+</div></main>
+
+<footer class="pad"><div class="wrap"><span>EXEH 27 Cyber Track · SIMEX 26–28 January 2027, Up Park Camp</span><span><a href="index.html">Packs</a> · <a href="help.html">Help</a></span></div></footer>
+</body>
+</html>
