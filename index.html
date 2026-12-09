@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EXEH 27 Cyber Training</title>
-<meta name="description" content="Self-paced preparation for Exercise Event Horizon 2027 Cyber Track SIMEX players.">
+<meta name="description" content="Training material for Exercise Event Horizon 2027 Cyber Track SIMEX players.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="nav pad"><div class="wrap">
 <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="#173430" stroke="#6fe3cf"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#6fe3cf" stroke-width="1.6" stroke-dasharray="36 18"/><circle cx="16" cy="16" r="3.2" fill="#f5b54a"/></svg><span>EXEH 27 Cyber Training</span></a>
-<nav class="links" aria-label="Pages"><a href="index.html" aria-current="page">Packs</a><a href="setup.html">Lab set-up</a><a href="help.html">Help</a></nav>
+<nav class="links" aria-label="Pages"><a href="index.html" aria-current="page">Material</a><a href="setup.html">Lab set-up</a><a href="help.html">Help</a></nav>
 </div></header>
 
 <section class="hero pad"><div class="wrap">
 <div>
 <p class="kicker">Exercise Event Horizon 2027 · Cyber Track</p>
 <h1>Get range-ready before the SIMEX.</h1>
-<p class="lede">Three short packs on detection, incident response and forensics. Work through them at your own pace and mark each part done. Nothing is handed in.</p>
+<p class="lede">Training material on detection, incident response and forensics. Download it and work through it in your own time, then join the live online session for each topic. Nothing is handed in; the meeting link is sent to you beforehand.</p>
 <div class="stats">
 <div class="stat"><b id="sDone">0/14</b><span>parts done</span></div>
 <div class="stat"><b id="sLabs">0/5</b><span>labs done</span></div>
@@ -27,21 +27,21 @@
 </div>
 </div>
 <div>
-<div class="scope" id="scope" role="img" aria-label="Progress rings for the three packs"></div>
+<div class="scope" id="scope" role="img" aria-label="Progress rings for the three topics"></div>
 <div class="legend" id="legend"></div>
 </div>
 </div></section>
 
 <main class="section pad"><div class="wrap">
 <div class="panel start">
-<div class="lead"><h2>Before you start</h2><p>The labs run in virtual machines on your own laptop. Set them up once, then use them for every pack.</p></div>
+<div class="lead"><h2>Before you start</h2><p>The labs run in virtual machines on your own laptop. Set them up once, then use them for every lab.</p></div>
 <div class="mini"><b>16 GB</b><span>laptop RAM</span></div>
 <div class="mini"><b>100 GB</b><span>free disk space</span></div>
 <div class="mini"><b>VirtualBox</b><span>free, with install rights</span></div>
 <a class="btn solid" href="setup.html">Lab set-up guide →</a>
 </div>
 
-<section aria-label="Training packs">
+<section aria-label="Training material by topic">
 <div class="packnav" role="tablist" id="packnav"></div>
 <div id="pack"></div>
 <p class="note">Your progress is saved in this browser only. Buttons with a dashed edge are placeholders until the files are uploaded.</p>
@@ -55,21 +55,21 @@
 const SO='https://onlinetraining.securityonionsolutions.com';
 const YT='https://www.youtube.com/channel/UCNBFTyYCdjT5hnm7uW25vGQ';
 const packs=[
- {id:'p1',n:'01',title:'Detection',c:'#6fe3cf',sum:'Security Onion, threat hunting and Greenbone scanning.',mods:[
-  {id:'p1m1',t:'Security Onion Essentials',k:'Video',h:2.5,d:'The free official course from Security Onion Solutions, then the console tour in the slides.',links:[['Essentials course',SO],['Security Onion videos',YT],['Pack 1 slides','']]},
-  {id:'p1m2',t:'Threat hunting and triage',k:'Slides',h:1,d:'Hunt from a hypothesis, triage alerts with four questions and report in the SIMEX eight-item format.',links:[['Pack 1 slides','']]},
-  {id:'p1m3',t:'Vulnerability scanning with Greenbone',k:'Slides',h:.75,d:'From target to report, ranking findings by severity and exposure, and the scanning rules.',links:[['Pack 1 slides','']]},
+ {id:'p1',n:'01',title:'Detection',sess:'Live · Mon 19 Jan',c:'#6fe3cf',sum:'Security Onion, threat hunting and Greenbone scanning.',mods:[
+  {id:'p1m1',t:'Security Onion Essentials',k:'Video',h:2.5,d:'The free official course from Security Onion Solutions, then the console tour in the slides.',links:[['Essentials course',SO],['Security Onion videos',YT],['Detection slides','']]},
+  {id:'p1m2',t:'Threat hunting and triage',k:'Slides',h:1,d:'Hunt from a hypothesis, triage alerts with four questions and report in the SIMEX eight-item format.',links:[['Detection slides','']]},
+  {id:'p1m3',t:'Vulnerability scanning with Greenbone',k:'Slides',h:.75,d:'From target to report, ranking findings by severity and exposure, and the scanning rules.',links:[['Detection slides','']]},
   {id:'p1m4',t:'Lab 1: Hunt in Security Onion',k:'Lab',h:1.5,d:'Import practice captures, triage two alerts, test two hypotheses and write two findings.',links:[['Lab guide','']]},
   {id:'p1m5',t:'Lab 2: Scan with Greenbone',k:'Lab',h:1,d:'Scan the practice target, read the report and rank a top-five fix list.',links:[['Lab guide','']]}]},
- {id:'p2',n:'02',title:'Incident response',c:'#a8a2ff',sum:'The response lifecycle, containment and incident cases.',mods:[
-  {id:'p2m1',t:'The incident response lifecycle',k:'Slides',h:1,d:'Preparation, identification, containment, eradication, recovery and lessons learned.',links:[['Pack 2 slides','']]},
-  {id:'p2m2',t:'Containment, eradication and recovery',k:'Slides',h:1,d:'Choosing a proportionate containment, removing the threat and proving it is gone before recovery.',links:[['Pack 2 slides','']]},
+ {id:'p2',n:'02',title:'Incident response',sess:'Live · Tue 20 Jan',c:'#a8a2ff',sum:'The response lifecycle, containment and incident cases.',mods:[
+  {id:'p2m1',t:'The incident response lifecycle',k:'Slides',h:1,d:'Preparation, identification, containment, eradication, recovery and lessons learned.',links:[['Incident response slides','']]},
+  {id:'p2m2',t:'Containment, eradication and recovery',k:'Slides',h:1,d:'Choosing a proportionate containment, removing the threat and proving it is gone before recovery.',links:[['Incident response slides','']]},
   {id:'p2m3',t:'Incident case studies',k:'Cases',h:1.5,d:'Directory attacks, a defaced website, phishing and malware, each with questions to work through.',links:[['Case studies','']]},
   {id:'p2m4',t:'Lab 3: Work a case end to end',k:'Lab',h:1.5,d:'Take one case from first report to recovery advice, using the SIMEX reporting format.',links:[['Lab guide','']]}]},
- {id:'p3',n:'03',title:'Digital forensics',c:'#ff9eb0',sum:'Evidence handling, Autopsy and Wireshark.',mods:[
-  {id:'p3m1',t:'Evidence handling and chain of custody',k:'Slides',h:1,d:'Collecting, hashing and logging evidence so it stands up for the national CERT and law enforcement.',links:[['Pack 3 slides','']]},
-  {id:'p3m2',t:'Disk forensics and timelines',k:'Slides',h:1,d:'What a disk image holds and how Autopsy builds a timeline from it.',links:[['Pack 3 slides','']]},
-  {id:'p3m3',t:'Network forensics with Wireshark',k:'Slides',h:.75,d:'Following a conversation, spotting beaconing and data leaving the network.',links:[['Pack 3 slides','']]},
+ {id:'p3',n:'03',title:'Digital forensics',sess:'Live · Wed 21 Jan',c:'#ff9eb0',sum:'Evidence handling, Autopsy and Wireshark.',mods:[
+  {id:'p3m1',t:'Evidence handling and chain of custody',k:'Slides',h:1,d:'Collecting, hashing and logging evidence so it stands up for the national CERT and law enforcement.',links:[['Digital forensics slides','']]},
+  {id:'p3m2',t:'Disk forensics and timelines',k:'Slides',h:1,d:'What a disk image holds and how Autopsy builds a timeline from it.',links:[['Digital forensics slides','']]},
+  {id:'p3m3',t:'Network forensics with Wireshark',k:'Slides',h:.75,d:'Following a conversation, spotting beaconing and data leaving the network.',links:[['Digital forensics slides','']]},
   {id:'p3m4',t:'Lab 4: Autopsy on a practice image',k:'Lab',h:1.25,d:'Find what the attacker left behind and record it with a hash and custody entry.',links:[['Lab guide','']]},
   {id:'p3m5',t:'Lab 5: Wireshark on practice captures',k:'Lab',h:1,d:'Trace a command-and-control conversation and a file leaving the network.',links:[['Lab guide','']]}]}
 ];
@@ -102,11 +102,11 @@ function scope(){
  document.getElementById('legend').innerHTML=packs.map(p=>`<span><i style="background:${p.c}"></i>${esc(p.title)} ${Math.round(frac(p)*100)}%</span>`).join('');
 }
 function nav(){
- document.getElementById('packnav').innerHTML=packs.map(p=>{const h=p.mods.reduce((a,m)=>a+m.h,0);return `<button class="pk" role="tab" aria-selected="${p.id===cur}" data-p="${p.id}" style="--pc:${p.c}"><span class="n">PACK ${p.n}</span><b>${esc(p.title)}</b><span class="sum">${esc(p.sum)}</span><div class="meter"><i style="width:${Math.round(frac(p)*100)}%"></i></div><small>${p.mods.filter(m=>done[m.id]).length} of ${p.mods.length} done · about ${hrs(h)}</small></button>`}).join('');
+ document.getElementById('packnav').innerHTML=packs.map(p=>{const h=p.mods.reduce((a,m)=>a+m.h,0);return `<button class="pk" role="tab" aria-selected="${p.id===cur}" data-p="${p.id}" style="--pc:${p.c}"><span class="n">${esc(p.sess)}</span><b>${esc(p.title)}</b><span class="sum">${esc(p.sum)}</span><div class="meter"><i style="width:${Math.round(frac(p)*100)}%"></i></div><small>${p.mods.filter(m=>done[m.id]).length} of ${p.mods.length} done · about ${hrs(h)}</small></button>`}).join('');
 }
 function pack(){
  const p=packs.find(x=>x.id===cur),h=p.mods.reduce((a,m)=>a+m.h,0);
- document.getElementById('pack').innerHTML=`<div class="packhead"><h2>Pack ${p.n}: ${esc(p.title)}</h2><span class="time">About ${hrs(h)}</span></div><div class="mods">`+
+ document.getElementById('pack').innerHTML=`<div class="packhead"><h2>${esc(p.title)}</h2><span class="time">About ${hrs(h)}</span></div><div class="mods">`+
  p.mods.map(m=>`<article class="mod${done[m.id]?' done':''}" style="--pc:${p.c}"><div class="top"><span class="chip c-${m.k.toLowerCase()}">${esc(m.k)}</span><span class="time">${hrs(m.h)}</span><button class="mark" type="button" aria-pressed="${!!done[m.id]}" data-m="${m.id}">${done[m.id]?'✓ Done':'Mark done'}</button></div><h3>${esc(m.t)}</h3><p>${esc(m.d)}</p><div class="links2">${m.links.map(([l,u])=>u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`:`<span class="btn tbc" aria-disabled="true">${esc(l)} · link TBC</span>`).join('')}${m.k==='Lab'?'<a class="btn" href="setup.html">Lab set-up</a>':''}</div></article>`).join('')+`</div>`;
 }
 function all(){stats();scope();nav();pack()}
