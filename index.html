@@ -55,18 +55,18 @@
 const SO='https://onlinetraining.securityonionsolutions.com';
 const YT='https://www.youtube.com/channel/UCNBFTyYCdjT5hnm7uW25vGQ';
 const packs=[
- {id:'p1',n:'01',title:'Detection',sess:'Live · Tue 19 Jan',c:'#6fe3cf',sum:'Security Onion, threat hunting and Greenbone scanning.',mods:[
+ {id:'p1',n:'01',title:'Detection',day:'Day 1',sess:'Live · Tue 19 Jan',c:'#6fe3cf',sum:'Security Onion, threat hunting and Greenbone scanning.',mods:[
   {id:'p1m1',t:'Security Onion Essentials',k:'Video',h:2.5,d:'The free official course from Security Onion Solutions, then the console tour in the slides.',links:[['Essentials course',SO],['Security Onion videos',YT],['Detection slides','']]},
   {id:'p1m2',t:'Threat hunting and triage',k:'Slides',h:1,d:'Hunt from a hypothesis, triage alerts with four questions and report in the SIMEX eight-item format.',links:[['Detection slides','']]},
   {id:'p1m3',t:'Vulnerability scanning with Greenbone',k:'Slides',h:.75,d:'From target to report, ranking findings by severity and exposure, and the scanning rules.',links:[['Detection slides','']]},
   {id:'p1m4',t:'Lab 1: Hunt in Security Onion',k:'Lab',h:1.5,d:'Import practice captures, triage two alerts, test two hypotheses and write two findings.',links:[['Lab guide','']]},
   {id:'p1m5',t:'Lab 2: Scan with Greenbone',k:'Lab',h:1,d:'Scan the practice target, read the report and rank a top-five fix list.',links:[['Lab guide','']]}]},
- {id:'p2',n:'02',title:'Incident response',sess:'Live · Wed 20 Jan',c:'#a8a2ff',sum:'The response lifecycle, containment and incident cases.',mods:[
+ {id:'p2',n:'02',title:'Incident response',day:'Day 2',sess:'Live · Wed 20 Jan',c:'#a8a2ff',sum:'The response lifecycle, containment and incident cases.',mods:[
   {id:'p2m1',t:'The incident response lifecycle',k:'Slides',h:1,d:'Preparation, identification, containment, eradication, recovery and lessons learned.',links:[['Incident response slides','']]},
   {id:'p2m2',t:'Containment, eradication and recovery',k:'Slides',h:1,d:'Choosing a proportionate containment, removing the threat and proving it is gone before recovery.',links:[['Incident response slides','']]},
   {id:'p2m3',t:'Incident case studies',k:'Cases',h:1.5,d:'Directory attacks, a defaced website, phishing and malware, each with questions to work through.',links:[['Case studies','']]},
   {id:'p2m4',t:'Lab 3: Work a case end to end',k:'Lab',h:1.5,d:'Take one case from first report to recovery advice, using the SIMEX reporting format.',links:[['Lab guide','']]}]},
- {id:'p3',n:'03',title:'Digital forensics',sess:'Live · Thu 21 Jan',c:'#ff9eb0',sum:'Evidence handling, Autopsy and Wireshark.',mods:[
+ {id:'p3',n:'03',title:'Digital forensics',day:'Day 3',sess:'Live · Thu 21 Jan',c:'#ff9eb0',sum:'Evidence handling, Autopsy and Wireshark.',mods:[
   {id:'p3m1',t:'Evidence handling and chain of custody',k:'Slides',h:1,d:'Collecting, hashing and logging evidence so it stands up for the national CERT and law enforcement.',links:[['Digital forensics slides','']]},
   {id:'p3m2',t:'Disk forensics and timelines',k:'Slides',h:1,d:'What a disk image holds and how Autopsy builds a timeline from it.',links:[['Digital forensics slides','']]},
   {id:'p3m3',t:'Network forensics with Wireshark',k:'Slides',h:.75,d:'Following a conversation, spotting beaconing and data leaving the network.',links:[['Digital forensics slides','']]},
@@ -99,14 +99,14 @@ function scope(){
   if(f===0)svg+=`<circle cx="${cx}" cy="${cy-r}" r="${sw*.28}" fill="${p.c}"/>`;});
  svg+=`<text x="${cx}" y="${cy+W*.02}" text-anchor="middle" fill="#f5b54a" font-family="JetBrains Mono,monospace" font-weight="700" font-size="${W*.11}">${esc(document.getElementById('sDays').textContent)}</text><text x="${cx}" y="${cy+W*.085}" text-anchor="middle" fill="#a7b4c3" font-family="Inter,sans-serif" font-size="${Math.max(13,W*.036)}">days to SIMEX</text></svg>`;
  s.innerHTML=svg;
- document.getElementById('legend').innerHTML=packs.map(p=>`<span><i style="background:${p.c}"></i>${esc(p.title)} ${Math.round(frac(p)*100)}%</span>`).join('');
+ document.getElementById('legend').innerHTML=packs.map(p=>`<span><i style="background:${p.c}"></i>${esc(p.day)}: ${esc(p.title)} ${Math.round(frac(p)*100)}%</span>`).join('');
 }
 function nav(){
- document.getElementById('packnav').innerHTML=packs.map(p=>{const h=p.mods.reduce((a,m)=>a+m.h,0);return `<button class="pk" role="tab" aria-selected="${p.id===cur}" data-p="${p.id}" style="--pc:${p.c}"><span class="n">${esc(p.sess)}</span><b>${esc(p.title)}</b><span class="sum">${esc(p.sum)}</span><div class="meter"><i style="width:${Math.round(frac(p)*100)}%"></i></div><small>${p.mods.filter(m=>done[m.id]).length} of ${p.mods.length} done · about ${hrs(h)}</small></button>`}).join('');
+ document.getElementById('packnav').innerHTML=packs.map(p=>{const h=p.mods.reduce((a,m)=>a+m.h,0);return `<button class="pk" role="tab" aria-selected="${p.id===cur}" data-p="${p.id}" style="--pc:${p.c}"><span class="n">${esc(p.sess)}</span><b>${esc(p.day)}: ${esc(p.title)}</b><span class="sum">${esc(p.sum)}</span><div class="meter"><i style="width:${Math.round(frac(p)*100)}%"></i></div><small>${p.mods.filter(m=>done[m.id]).length} of ${p.mods.length} done · about ${hrs(h)}</small></button>`}).join('');
 }
 function pack(){
  const p=packs.find(x=>x.id===cur),h=p.mods.reduce((a,m)=>a+m.h,0);
- document.getElementById('pack').innerHTML=`<div class="packhead"><h2>${esc(p.title)}</h2><span class="time">About ${hrs(h)}</span></div><div class="mods">`+
+ document.getElementById('pack').innerHTML=`<div class="packhead"><h2>${esc(p.day)}: ${esc(p.title)}</h2><span class="time">About ${hrs(h)}</span></div><div class="mods">`+
  p.mods.map(m=>`<article class="mod${done[m.id]?' done':''}" style="--pc:${p.c}"><div class="top"><span class="chip c-${m.k.toLowerCase()}">${esc(m.k)}</span><span class="time">${hrs(m.h)}</span><button class="mark" type="button" aria-pressed="${!!done[m.id]}" data-m="${m.id}">${done[m.id]?'✓ Done':'Mark done'}</button></div><h3>${esc(m.t)}</h3><p>${esc(m.d)}</p><div class="links2">${m.links.map(([l,u])=>u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`:`<span class="btn tbc" aria-disabled="true">${esc(l)} · link TBC</span>`).join('')}${m.k==='Lab'?'<a class="btn" href="setup.html">Lab set-up</a>':''}</div></article>`).join('')+`</div>`;
 }
 function all(){stats();scope();nav();pack()}
