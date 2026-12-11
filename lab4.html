@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 4 · EXEH 27 Cyber Training</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav pad"><div class="wrap">
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="#173430" stroke="#6fe3cf"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#6fe3cf" stroke-width="1.6" stroke-dasharray="36 18"/><circle cx="16" cy="16" r="3.2" fill="#f5b54a"/></svg><span>EXEH 27 Cyber Training</span></a>
+<nav class="links" aria-label="Pages"><a href="index.html">Material</a><a href="setup.html">Lab set-up</a><a href="help.html">Help</a></nav>
+</div></header>
+
+<section class="phead pad"><div class="wrap">
+<p class="kicker">Day 3: Digital forensics · Lab 4</p>
+<h1>Acquire and verify a disk image</h1>
+<p class="lede">Attach a disk image read-only, copy it with dd, prove every step with a hash, then work out which of three transferred copies has been altered and what changed.</p>
+</div></section>
+
+<main class="section pad"><div class="wrap lab">
+<div class="meta"><span>About 60 minutes</span><span>Kali Linux VM</span><span>losetup · dd · sha256sum · cmp · diff</span><span>Optional · nothing is handed in</span></div>
+<p style="margin-top:14px"><a class="btn solid" href="EXEH27-lab4-evidence.zip" download>Download the evidence files (zip, 140 KB)</a> <a class="btn" href="setup.html">Lab set-up</a></p>
+
+<div class="callout"><b>The brief.</b> The plant team at Belmont Regional Utilities (fictional) imaged the server that records pump-station readings. The image, exhibit EXH-HIST-01, was then sent to three analysts. One of the three copies has been changed since imaging. Nobody knows which.</div>
+
+<table>
+<thead><tr><th>File</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>belmont_hist01.img</code></td><td>The original disk image, 32 MiB</td></tr>
+<tr><td><code>copy_A.img</code>, <code>copy_B.img</code>, <code>copy_C.img</code></td><td>The three copies the analysts received</td></tr>
+</tbody></table>
+
+<div class="callout warn"><b>The dd rule.</b> <code>if=</code> is the evidence and <code>of=</code> is your copy. Read the line aloud before you press Enter: a swapped pair writes over the evidence. Always use the loop device name that <code>losetup</code> prints for you, not the one shown in this guide.</div>
+
+<h2>Setup (3 minutes)</h2>
+<pre><code>mkdir -p ~/case/EXH-HIST-01 ~/evidence
+cd ~/evidence && unzip ~/Downloads/EXEH27-lab4-evidence.zip
+ls -l ~/evidence
+cd ~/case/EXH-HIST-01</code></pre>
+<p>You should see four files of 33,554,432 bytes each. Keep the zip: it is your clean copy if anything goes wrong.</p>
+
+<h2>Task 1: attach and identify (10 minutes)</h2>
+<pre><code>sudo losetup -r -f --show -P ~/evidence/belmont_hist01.img
+lsblk /dev/loop0
+sudo blockdev --getsize64 /dev/loop0
+sudo fdisk -l /dev/loop0
+sudo blkid /dev/loop0p1</code></pre>
+<table>
+<thead><tr><th>Part</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>losetup -r -f --show -P</code></td><td>Presents the file as a disk. <code>-r</code> read-only, <code>-f</code> first free device, <code>--show</code> prints its name, <code>-P</code> creates a device for each partition (such as loop0p1).</td></tr>
+<tr><td><code>blockdev --getsize64</code></td><td>Size of the device in bytes.</td></tr>
+<tr><td><code>fdisk -l</code></td><td>Lists the partition table and changes nothing.</td></tr>
+<tr><td><code>blkid</code></td><td>File system type and label of a partition.</td></tr>
+</tbody></table>
+<p>If no <code>loop0p1</code> appears, run <code>sudo partx -a /dev/loop0</code>. Record the size, the partition table type, the partition start sector and length, and the file system and label.</p>
+<details><summary>Check your answer</summary><p>33,554,432 bytes. MBR (DOS) table with one Linux partition (type 83) starting at sector 2048, 63,488 sectors long. ext4, label <b>HISTORIAN01</b>. <code>lsblk</code> shows RO 1.</p></details>
+
+<h2>Task 2: prove the write block and take a baseline (8 minutes)</h2>
+<pre><code>sudo blockdev --getro /dev/loop0
+sha256sum ~/evidence/belmont_hist01.img
+sudo sha256sum /dev/loop0
+md5sum ~/evidence/belmont_hist01.img</code></pre>
+<p>Now the refusal test. It is safe only because the device is read-only, and only if the name is the loop device you attached. Check the name twice.</p>
+<pre><code>sudo dd if=/dev/zero of=/dev/loop0 bs=512 count=1</code></pre>
+<p>dd should refuse. If it succeeds, you forgot <code>-r</code> and have changed your working copy: detach it (<code>sudo losetup -d /dev/loop0</code>), unzip a fresh copy and start again. Record that in your log: the hash is what caught it.</p>
+<details><summary>Check your answer</summary><p><code>--getro</code> prints <b>1</b>. dd says <code>Operation not permitted</code>. The file and the device have the same SHA-256, <code>5dc79419dea4…09bd88</code>; MD5 <code>cfb524f9…7f77</code>. Hashing the device as well proves the device presents exactly the bytes in the file, so the acquisition starts from a known state.</p></details>
+
+<h2>Task 3: acquire with dd (10 minutes)</h2>
+<pre><code>cd ~/case/EXH-HIST-01
+sudo dd if=/dev/loop0 of=hist01_acq.img bs=4M conv=noerror,sync status=progress
+sha256sum hist01_acq.img</code></pre>
+<table>
+<thead><tr><th>Part</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>if=/dev/loop0</code> / <code>of=hist01_acq.img</code></td><td>Input is the read-only evidence; output is your copy.</td></tr>
+<tr><td><code>bs=4M</code></td><td>Reads and writes 4 MiB at a time. Changes the speed, not the result.</td></tr>
+<tr><td><code>conv=noerror,sync</code></td><td>On a failing disk: carry on past read errors, and pad a bad block with zeros so later data keeps its position.</td></tr>
+</tbody></table>
+<p>Check that records in equal records out, the bytes copied equal the Task 1 size, there are no errors, and the hash equals your baseline.</p>
+<details><summary>Check your answer</summary><p><code>8+0 records in</code>, <code>8+0 records out</code>, 33,554,432 bytes. SHA-256 equals the baseline. A match proves your copy is bit-for-bit identical to the source as presented. It does not prove the original imaging on site was faithful, or that the contents are genuine. If <code>sync</code> padded any bad blocks, the copy no longer equals the source, so the log must say how many and that the hash is of the padded copy.</p></details>
+
+<h2>Task 4: split and rebuild (8 minutes)</h2>
+<pre><code>split -b 10M -d hist01_acq.img hist01_acq.part_
+ls -l hist01_acq.part_*
+sha256sum hist01_acq.part_* > parts.sha256
+sha256sum -c parts.sha256
+cat hist01_acq.part_* > rebuilt.img
+sha256sum rebuilt.img</code></pre>
+<p>This is how a large image is moved in pieces. <code>-d</code> numbers the parts 00, 01, 02, so the wildcard puts them back in the right order.</p>
+<details><summary>Check your answer</summary><p>Four parts: three of 10,485,760 bytes and one of 2,097,152. Each checks OK. <code>rebuilt.img</code> has the original hash. Whoever receives the parts runs <code>sha256sum -c parts.sha256</code>, then <code>cat</code> to rebuild, then <code>sha256sum</code> on the result, which must equal the whole-image hash you sent.</p></details>
+
+<h2>Task 5: which copy can we trust? (15 minutes)</h2>
+<p>Hash recorded on site at imaging: <code>5dc79419dea4566406d8c35edfb83119141850d476bca579411c8ea72a09bd88</code></p>
+<pre><code>cd ~/evidence
+sha256sum copy_A.img copy_B.img copy_C.img
+
+# replace copy_X with the one that failed
+cmp -l belmont_hist01.img copy_X.img
+cmp -l belmont_hist01.img copy_X.img | wc -l</code></pre>
+<p><code>cmp -l</code> prints one line per differing byte: its position (counting from 1) and the two values in octal. Now find what the change means. The file system starts at sector 2048, which is byte 1,048,576.</p>
+<pre><code>sudo mkdir -p /mnt/orig /mnt/copy_X
+sudo losetup -r -f --show -o 1048576 belmont_hist01.img
+sudo losetup -r -f --show -o 1048576 copy_X.img
+sudo mount -o ro,noload /dev/loopA /mnt/orig
+sudo mount -o ro,noload /dev/loopB /mnt/copy_X
+diff -r /mnt/orig /mnt/copy_X</code></pre>
+<p><code>loopA</code> and <code>loopB</code> stand for the two names <code>losetup</code> printed. <code>noload</code> stops ext4 replaying its journal, which would be a write. When you finish: <code>sudo umount /mnt/orig /mnt/copy_X</code>, then <code>sudo losetup -D</code>.</p>
+<details><summary>Check your answer</summary><p>Copies A and C match the register. <b>Copy B</b> does not: <code>e02211ee5b5f…a55a7ad</code>. Exactly one byte differs: <code>7348953 67 61</code>. Octal 67 is the digit 7 and octal 61 is the digit 1. <code>diff</code> shows line 119 of <code>historian/pump_readings_2026-10-07.csv</code>: <code>…PS-04,96.7,385,RUN</code> became <code>…PS-04,96.1,385,RUN</code>. The alarm log has a PS-04 low-pressure alarm four minutes later: a lead, not a conclusion.</p><p>Use A or C. Set B aside, labelled as altered, hash recorded, and keep it: it is evidence. The image alone cannot say who changed it or why. That needs the chain of custody, access logs and interviews.</p></details>
+
+<h2>Task 6: the evidence log (6 minutes)</h2>
+<p>One line per action: time, action, item, hash (first 12 characters) and your initials. Record mistakes as well as successes.</p>
+<details><summary>Compare with a model log</summary>
+<table><thead><tr><th>Time</th><th>Action</th><th>Item</th><th>Hash</th></tr></thead><tbody>
+<tr><td>15:20</td><td>Attached read-only as /dev/loop0 (getro = 1); refused write confirmed</td><td>EXH-HIST-01</td><td>5dc79419dea4</td></tr>
+<tr><td>15:32</td><td>Baseline hash of file and device, identical</td><td>belmont_hist01.img</td><td>5dc79419dea4</td></tr>
+<tr><td>15:40</td><td>Acquired with dd bs=4M conv=noerror,sync; 8+0 in and out; matches baseline</td><td>hist01_acq.img</td><td>5dc79419dea4</td></tr>
+<tr><td>15:50</td><td>Split into 4 parts, each hashed; rebuilt; matches original</td><td>rebuilt.img</td><td>5dc79419dea4</td></tr>
+<tr><td>16:10</td><td>Copies A and C match the register. B does not: one byte, pump_readings csv line 119</td><td>copy_B.img</td><td>e02211ee5b5f</td></tr>
+</tbody></table></details>
+
+<h2>Think about</h2>
+<ol>
+<li>Two analysts get different hashes for the same copy. Give two likely causes, and how you would find out which.</li>
+<li>Does renaming a file change its hash? Copying it a day later? Changing one byte?</li>
+</ol>
+<details><summary>Answers</summary><p>1. A different file or version, an interrupted transfer, a disk attached read-write, or a misread hash. Compare sizes first, then hash the source on both machines, then <code>cmp -l</code>. 2. Renaming or copying: no, because the hash covers the content only. One byte: yes, the whole hash changes.</p></details>
+
+<p class="note">Adapted from the Institute of Cyber Science, Cyber Security and Defence 101 (Linux acquisition and verification). All data is fictional.</p>
+</div></main>
+
+<footer class="pad"><div class="wrap"><span>EXEH 27 Cyber Track · Training 19–21 January 2027</span><span><a href="index.html">Material</a> · <a href="setup.html">Lab set-up</a> · <a href="help.html">Help</a></span></div></footer>
+</body>
+</html>

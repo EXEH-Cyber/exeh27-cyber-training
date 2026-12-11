@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 5 · EXEH 27 Cyber Training</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav pad"><div class="wrap">
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="#173430" stroke="#6fe3cf"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#6fe3cf" stroke-width="1.6" stroke-dasharray="36 18"/><circle cx="16" cy="16" r="3.2" fill="#f5b54a"/></svg><span>EXEH 27 Cyber Training</span></a>
+<nav class="links" aria-label="Pages"><a href="index.html">Material</a><a href="setup.html">Lab set-up</a><a href="help.html">Help</a></nav>
+</div></header>
+
+<section class="phead pad"><div class="wrap">
+<p class="kicker">Day 3: Digital forensics · Lab 5</p>
+<h1>Examine a USB stick image</h1>
+<p class="lede">Compare what the operating system shows with what the image really holds. Find a deleted file, a file that lies about its type, and a file written at an odd hour.</p>
+</div></section>
+
+<main class="section pad"><div class="wrap lab">
+<div class="meta"><span>About 60 minutes</span><span>Kali Linux VM</span><span>The Sleuth Kit · xxd · Autopsy (optional)</span><span>Optional · nothing is handed in</span></div>
+<p style="margin-top:14px"><a class="btn solid" href="EXEH27-lab5-evidence.zip" download>Download the evidence file (zip, 75 KB)</a> <a class="btn" href="setup.html">Lab set-up</a></p>
+
+<div class="callout"><b>The brief.</b> Investigators at Belmont Regional Utilities (fictional) found a USB stick labelled BILLING BACKUP in the billing office on Wednesday 7 October. It is exhibit <b>EXH-USB-01</b>. Its owner says it holds only the month-end billing exports. Find out what it really holds, and say only what the evidence shows.</div>
+
+<p>The evidence is <code>belmont_usb01.img</code>, a raw image of the 64 MiB stick. The Sleuth Kit is already on Kali; if a command is missing, run <code>sudo apt install sleuthkit</code>.</p>
+
+<h2>Task 1: intake (5 minutes)</h2>
+<pre><code>mkdir -p ~/case/EXH-USB-01 && cd ~/case/EXH-USB-01
+unzip ~/Downloads/EXEH27-lab5-evidence.zip
+sha256sum belmont_usb01.img
+md5sum belmont_usb01.img</code></pre>
+<details><summary>Check your answer</summary><p>SHA-256 <code>1b29c65b1bb7…853deb3c</code>; MD5 <code>33a54717…3b41</code>. Write both in your log before you open anything.</p></details>
+
+<h2>Task 2: the layout (8 minutes)</h2>
+<pre><code>mmls belmont_usb01.img
+fsstat -o 2048 belmont_usb01.img | head -20</code></pre>
+<p><code>mmls</code> lists the partitions. <code>-o 2048</code> tells each Sleuth Kit tool where the file system starts, in sectors. Record the partition table type, where the partition starts, the file system and the volume label and ID.</p>
+<details><summary>Check your answer</summary><p>DOS (MBR) table. One FAT32 partition from sector 2048, 129,024 sectors. Volume label <b>BILLING_BKP</b>, volume ID <b>0x5e1b0a11</b>. Keep that ID: Lab 6 uses it.</p></details>
+
+<h2>Task 3: two views of one stick (12 minutes)</h2>
+<p><b>A. What the operating system shows.</b> Mount it read-only and list the files.</p>
+<pre><code>sudo mkdir -p /mnt/usb
+sudo mount -o ro,loop,offset=1048576 belmont_usb01.img /mnt/usb
+find /mnt/usb -type f
+sudo umount /mnt/usb</code></pre>
+<p><b>B. What the image holds.</b> List every entry the file system still records.</p>
+<pre><code>fls -r -p -o 2048 belmont_usb01.img</code></pre>
+<p>An entry marked <code>*</code> is deleted: its directory entry is flagged as free, but the data may still be there. The number before each name is its address, which the next tools use.</p>
+<details><summary>Check your answer</summary><p>The mount shows <b>4</b> files. <code>fls</code> shows <b>5</b>. The extra one is <code>NOTES/helpdesk_call_note.txt</code>, address 44, marked <code>*</code>.</p></details>
+
+<h2>Task 4: three findings (20 minutes)</h2>
+<p><b>The deleted file.</b> Recover its content to the screen and hash it.</p>
+<pre><code>icat -o 2048 belmont_usb01.img 44
+icat -o 2048 belmont_usb01.img 44 | sha256sum
+istat -z America/Jamaica -o 2048 belmont_usb01.img 44</code></pre>
+<p><b>The file that lies about its type.</b> Every file type starts with a known signature. A PDF starts <code>25 50 44 46</code> (“%PDF”).</p>
+<pre><code>icat -o 2048 belmont_usb01.img 41 | xxd | head -2
+icat -o 2048 belmont_usb01.img 41 | file -</code></pre>
+<p><b>The odd-hour file.</b> Compare the two billing exports. The September export is your control.</p>
+<pre><code>istat -z America/Jamaica -o 2048 belmont_usb01.img 23 | grep -E 'Name|Written'
+istat -z America/Jamaica -o 2048 belmont_usb01.img 27 | grep -E 'Name|Written'</code></pre>
+<div class="callout warn"><b>Time zones.</b> FAT stores local time with no zone. Without <code>-z</code>, The Sleuth Kit prints the stored digits with your VM's zone name, often “(UTC)”, which is not true here. <code>-z America/Jamaica</code> tells it the stick was written in Jamaica time (UTC−5), so the label reads “(EST)”.</div>
+<details><summary>Check your answer</summary>
+<p><b>Deleted:</b> <code>helpdesk_call_note.txt</code>, written 6 Oct 21:12 (local). A note that a caller claiming to be the “Kingston IT helpdesk” asked the writer to open an emailed link and read out a six-digit code, and the screen flickered. It ends “Delete this note once I have reported it.” In <code>istat</code> the short name begins with “_”: FAT marks a deleted entry by overwriting the first character. This is a social-engineering lead, not a conclusion.</p>
+<p><b>Disguised:</b> <code>scan_0412.pdf</code> starts <code>89 50 4E 47 0D 0A 1A 0A</code>, the PNG signature. The name says PDF; the content is a PNG image.</p>
+<p><b>Odd hour:</b> <code>customer_accounts_2026-09.csv</code> was last written <b>8 Oct 02:14:06</b> (local). The control export was last written 30 Sep 17:02, when the month-end export was finished. A write six days later in the small hours is unexplained and needs corroboration.</p>
+<p>What you cannot say from the stick alone: who wrote or deleted the note, who changed the CSV, or why.</p></details>
+
+<h2>Task 5: a timeline (8 minutes)</h2>
+<pre><code>fls -r -m / -z America/Jamaica -o 2048 belmont_usb01.img > body.txt
+mactime -b body.txt -z UTC -d | grep 'm..b'</code></pre>
+<p><code>fls -m</code> writes every time into a body file; <code>mactime</code> sorts them into one timeline and, with <code>-z UTC</code>, converts them to UTC so they line up with the Lab 3 logs. In the type column <code>m</code> is modified, <code>a</code> accessed, <code>c</code> changed and <code>b</code> born (created); the <code>grep</code> keeps the modified-and-created rows. The three rows at 5 Oct 21:00:04 (the volume label and two folders) show when the exhibit was built and can be ignored.</p>
+<details><summary>Check your answer</summary><p>In UTC: billing export 30 Sep 22:02:00 · scan_0412.pdf 3 Oct 19:05:00 · handover_notes.txt 5 Oct 21:40:00 · helpdesk_call_note.txt (deleted) 7 Oct 02:12:00 · customer_accounts csv <b>8 Oct 07:14:06</b>. Notice that the note written “Tues 6 Oct, about 9pm” local is 7 Oct in UTC.</p></details>
+
+<h2>Optional: the same image in Autopsy</h2>
+<p>Autopsy is the free graphical tool built on The Sleuth Kit, and is the one shown in the live session. Install Autopsy 4 on your Windows host from <code>sleuthkit.org</code>, then:</p>
+<ol>
+<li>New Case: case number <code>EXH-USB-01</code>, your name as examiner.</li>
+<li>Add Data Source, Disk Image or VM File, and select <code>belmont_usb01.img</code>. Time zone: <b>America/Jamaica</b>.</li>
+<li>Ingest modules: leave the defaults, and make sure File Type Identification and Extension Mismatch Detector are ticked.</li>
+<li>When ingest finishes, look under <b>Deleted Files</b> and <b>Extension Mismatch Detected</b>. Do your three findings appear?</li>
+<li>Tag each finding, then Generate Report (HTML) and open it.</li>
+</ol>
+
+<h2>Think about</h2>
+<ol>
+<li>Why did the mount show four files when the image holds five?</li>
+<li>Write the first two lines of your evidence log for EXH-USB-01.</li>
+<li>The CSV's last-written time is 8 October, but the stick was found on 7 October. What could explain that, and how would you check?</li>
+</ol>
+<details><summary>Answers</summary><p>1. The operating system shows only allocated entries. The deleted entry is still in the directory, flagged free, so forensic tools can read it until it is overwritten. 2. For example: “Received EXH-USB-01 as belmont_usb01.img; SHA-256 1b29c65b1bb7, MD5 33a54717. Examined with The Sleuth Kit on a working copy; no writes to the image.” 3. A wrong clock on the machine that wrote it, deliberate timestamp tampering, or a mistake in the reported date. Check the writing machine's clock and other logs from the same time.</p></details>
+
+<p class="note">Adapted from the Institute of Cyber Science, Cyber Security and Defence 101 (forensic tool familiarisation). All data is fictional.</p>
+</div></main>
+
+<footer class="pad"><div class="wrap"><span>EXEH 27 Cyber Track · Training 19–21 January 2027</span><span><a href="index.html">Material</a> · <a href="setup.html">Lab set-up</a> · <a href="help.html">Help</a></span></div></footer>
+</body>
+</html>

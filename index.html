@@ -63,12 +63,11 @@ const packs=[
  {id:'p2',n:'02',title:'Incident response',day:'Day 2',sess:'Live · Wed 20 Jan',c:'#a8a2ff',sum:'The response lifecycle, containment and incident cases.',mods:[
   {id:'p2m1',t:'Incident response slides',k:'Slides',h:2,d:'Severity and priority, roles, the six phases of response, containment trade-offs, eradication, root cause and recovery; live examination of a Windows host; and four case studies with discussion questions.',links:[['Incident response slides (PDF)','EXEH27-Day2-Incident-Response-Slides.pdf']]},
   {id:'p2m4',t:'Lab 3: Work a case end to end',k:'Lab',h:1.5,d:'Answer the incident commander\'s five questions from six evidence sources, build a UTC timeline and write a recommendation. Runs on Kali.',links:[['Lab guide','lab3.html'],['Evidence files','EXEH27-lab3-evidence.zip']]}]},
- {id:'p3',n:'03',title:'Digital forensics',day:'Day 3',sess:'Live · Thu 21 Jan',c:'#ff9eb0',sum:'Evidence handling, Autopsy and Wireshark.',mods:[
-  {id:'p3m1',t:'Evidence handling and chain of custody',k:'Slides',h:1,d:'Collecting, hashing and logging evidence so it stands up for the national CERT and law enforcement.',links:[['Digital forensics slides','']]},
-  {id:'p3m2',t:'Disk forensics and timelines',k:'Slides',h:1,d:'What a disk image holds and how Autopsy builds a timeline from it.',links:[['Digital forensics slides','']]},
-  {id:'p3m3',t:'Network forensics with Wireshark',k:'Slides',h:.75,d:'Following a conversation, spotting beaconing and data leaving the network.',links:[['Digital forensics slides','']]},
-  {id:'p3m4',t:'Lab 4: Autopsy on a practice image',k:'Lab',h:1.25,d:'Find what the attacker left behind and record it with a hash and custody entry.',links:[['Lab guide','']]},
-  {id:'p3m5',t:'Lab 5: Wireshark on practice captures',k:'Lab',h:1,d:'Trace a command-and-control conversation and a file leaving the network.',links:[['Lab guide','']]}]}
+ {id:'p3',n:'03',title:'Digital forensics',day:'Day 3',sess:'Live · Thu 21 Jan',c:'#ff9eb0',sum:'Evidence handling, disk and network forensics, and reporting.',mods:[
+  {id:'p3m1',t:'Digital forensics slides',k:'Slides',h:2,d:'Handling evidence and chain of custody; acquiring and verifying images; what a disk holds and how Autopsy shows it; network forensics with Wireshark, including spotting a beacon; and writing findings that stand up.',links:[['Digital forensics slides (PDF)','EXEH27-Day3-Digital-Forensics-Slides.pdf']]},
+  {id:'p3m4',t:'Lab 4: Acquire and verify a disk image',k:'Lab',h:1,d:'Attach an image read-only, copy it with dd, prove it with hashes, and find which of three copies was altered. Runs on Kali.',links:[['Lab guide','lab4.html'],['Evidence files','EXEH27-lab4-evidence.zip']]},
+  {id:'p3m5',t:'Lab 5: Examine a USB stick image',k:'Lab',h:1,d:'Recover a deleted note, unmask a disguised file and find an odd-hour write with The Sleuth Kit. Autopsy optional.',links:[['Lab guide','lab5.html'],['Evidence file','EXEH27-lab5-evidence.zip']]},
+  {id:'p3m6',t:'Lab 6: Write the forensic report',k:'Lab',h:1,d:'Fix a weak draft, then write the full report from the Lab 3 case and the USB records.',links:[['Lab guide','lab6.html'],['Lab files','EXEH27-lab6-evidence.zip']]}]}
 ];
 const KEY='exeh27-training-progress';
 let done={};

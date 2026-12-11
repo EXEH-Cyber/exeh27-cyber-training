@@ -37,7 +37,7 @@
 <li><div><h3>Set Kali's network</h3><p>Settings › Network: Adapter 1 <b>NAT</b> (internet, for installing and updates); Adapter 2 <b>Host-only Adapter</b> (to reach the practice target).</p></div></li>
 <li><div><h3>Install Greenbone on Kali</h3><p>Follow Part 1 of the <a href="lab2.html">Lab 2 guide</a>. The first feed download can take an hour or more, so start it early.</p></div></li>
 <li><div><h3>Add Metasploitable 2</h3><p>Download it from <code>sourceforge.net/projects/metasploitable</code> and unzip it. In VirtualBox: New, type Linux, version Ubuntu (32-bit), 1 GB memory, then <b>Use an existing virtual hard disk file</b> and choose the <code>.vmdk</code>. Set its only adapter to <b>Host-only Adapter</b>. Log in as <code>msfadmin</code> / <code>msfadmin</code>.</p></div></li>
-<li><div><h3>Download the lab evidence</h3><p>Save <a href="EXEH27-lab1-evidence.zip" download>EXEH27-lab1-evidence.zip</a> and <a href="EXEH27-lab3-evidence.zip" download>EXEH27-lab3-evidence.zip</a> and copy them into Kali. The <a href="lab1.html">Lab 1</a> and <a href="lab3.html">Lab 3</a> guides show how to unzip and check them.</p></div></li>
+<li><div><h3>Download the lab evidence</h3><p>Each lab guide links its own zip: <a href="EXEH27-lab1-evidence.zip" download>Lab 1</a>, <a href="EXEH27-lab3-evidence.zip" download>Lab 3</a>, <a href="EXEH27-lab4-evidence.zip" download>Lab 4</a>, <a href="EXEH27-lab5-evidence.zip" download>Lab 5</a> and <a href="EXEH27-lab6-evidence.zip" download>Lab 6</a>. Copy them into Kali; the guides show how to unzip and check them. For Labs 4 and 5, check The Sleuth Kit is installed: <code>sudo apt install sleuthkit</code>.</p></div></li>
 </ol>
 </section>
 
@@ -47,12 +47,16 @@
 <div class="scroll"><table class="files">
 <thead><tr><th>Item</th><th>What it is</th><th>Used in</th></tr></thead>
 <tbody>
-<tr><td>Kali Linux (VirtualBox image)</td><td>Analyst VM: Wireshark, tshark, jq and Greenbone</td><td>Labs 1 and 2</td></tr>
+<tr><td>Kali Linux (VirtualBox image)</td><td>Analyst VM: Wireshark, tshark, jq, The Sleuth Kit and Greenbone</td><td>Labs 1 to 6</td></tr>
 <tr><td>Metasploitable 2</td><td>Deliberately vulnerable practice target</td><td>Lab 2</td></tr>
 <tr><td>EXEH27-lab1-evidence.zip</td><td>Practice logs, alerts and packet captures</td><td>Lab 1</td></tr>
 <tr><td>EXEH27-lab3-evidence.zip</td><td>Mail, Windows and firewall logs for one incident</td><td>Lab 3</td></tr>
+<tr><td>EXEH27-lab4-evidence.zip</td><td>A 32 MiB disk image and three copies</td><td>Lab 4</td></tr>
+<tr><td>EXEH27-lab5-evidence.zip</td><td>A 64 MiB USB stick image</td><td>Lab 5</td></tr>
+<tr><td>EXEH27-lab6-evidence.zip</td><td>Findings sheet, report template and the Lab 3 evidence plus USB records</td><td>Lab 6</td></tr>
+<tr><td>Autopsy 4 (optional, Windows host)</td><td>Graphical disk forensics, from sleuthkit.org</td><td>Lab 5</td></tr>
 </tbody></table></div>
-<p class="note" style="margin-bottom:0">Files for the incident response and digital forensics labs are added with those topics' material.</p>
+
 </div>
 <div class="panel">
 <h2>Which machines each lab needs</h2>
@@ -60,6 +64,8 @@
 <li><b>Lab 1</b><span>Kali only</span></li>
 <li><b>Lab 2</b><span>Kali and Metasploitable 2, on the host-only network</span></li>
 <li><b>Lab 3</b><span>Kali only</span></li>
+<li><b>Labs 4 and 5</b><span>Kali only (Autopsy on Windows optional)</span></li>
+<li><b>Lab 6</b><span>A word processor; Kali to check hashes</span></li>
 <li><b>Labs 3–5</b><span>Listed in each lab guide</span></li>
 </ul>
 <p class="note" style="margin-bottom:0">Metasploitable must never be connected to a bridged, work or home network.</p>
