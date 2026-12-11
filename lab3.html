@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 3 · EXEH 27 Cyber Training</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav pad"><div class="wrap">
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="#173430" stroke="#6fe3cf"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#6fe3cf" stroke-width="1.6" stroke-dasharray="36 18"/><circle cx="16" cy="16" r="3.2" fill="#f5b54a"/></svg><span>EXEH 27 Cyber Training</span></a>
+<nav class="links" aria-label="Pages"><a href="index.html">Material</a><a href="setup.html">Lab set-up</a><a href="help.html">Help</a></nav>
+</div></header>
+
+<section class="phead pad"><div class="wrap">
+<p class="kicker">Day 2: Incident response · Lab 3</p>
+<h1>Work a case end to end</h1>
+<p class="lede">The incident commander has five questions. Answer them from six evidence sources: how the actor got in, what they did and when, whether it is still active, what is in scope, and what to do about it.</p>
+</div></section>
+
+<main class="section pad"><div class="wrap lab">
+<div class="meta"><span>About 90 minutes</span><span>Kali Linux VM</span><span>jq · grep · tshark · base64</span><span>Optional · nothing is handed in</span></div>
+<p style="margin-top:14px"><a class="btn solid" href="EXEH27-lab3-evidence.zip" download>Download the evidence files (zip, 1.4 MB)</a> <a class="btn" href="setup.html">Lab set-up</a></p>
+
+<div class="callout"><b>The brief.</b> Belmont Regional Utilities (fictional) found a ransom note on a billing workstation the next morning. That is the end of the story, not the start. Your evidence covers the evening before, from the mail gateway to the edge firewall. If you did Lab 1, you have already seen the beacon and the SYN flood: now find out how they got there. You are not asked to find the ransom note.</div>
+
+<table>
+<thead><tr><th>#</th><th>The incident commander's question</th></tr></thead>
+<tbody><tr><td>1</td><td>How did the actor get in?</td></tr><tr><td>2</td><td>What did they do, and when? In UTC.</td></tr><tr><td>3</td><td>Is it still active right now?</td></tr><tr><td>4</td><td>Which accounts and hosts are in scope?</td></tr><tr><td>5</td><td>What do you recommend, and what does it cost?</td></tr></tbody></table>
+
+<h2>Ground rules</h2>
+<ol>
+<li><b>Hash every file on receipt</b> and check it against <code>sha256sums.txt</code>.</li>
+<li><b>Convert every time to UTC</b> before you compare. The mail log is in local time (−05:00); everything else is UTC.</li>
+<li><b>Confirmed</b> means two independent sources show it. One source is <b>assessed</b>. If nothing shows it, it is <b>not known</b>.</li>
+<li><b>Cite the file and the command</b> for every finding. Read decoded text; never run it.</li>
+</ol>
+<p>Keep a master timeline as you go, one row per event that matters, using <code>master_timeline_template.csv</code>: <code>time_utc,source,host,what,claim</code>.</p>
+
+<table>
+<thead><tr><th>File</th><th>Source</th><th>Time zone</th></tr></thead>
+<tbody>
+<tr><td><code>mail-gw-01_delivery.log</code></td><td>Mail gateway</td><td>Local, −05:00</td></tr>
+<tr><td><code>bru-ws-0322_events.jsonl</code></td><td>Workstation BRU-WS-0322 (Windows events)</td><td>UTC</td></tr>
+<tr><td><code>ad-dc-01_security.jsonl</code></td><td>Domain controller security log</td><td>UTC</td></tr>
+<tr><td><code>fw-edge-01_extended.log</code></td><td>Edge firewall</td><td>UTC</td></tr>
+<tr><td><code>belmont_edge_extended.pcap</code></td><td>Edge packet capture</td><td>Use <code>TZ=UTC</code></td></tr>
+<tr><td><code>belmont_alerts.json</code></td><td>Alert queue</td><td>UTC</td></tr>
+</tbody></table>
+
+<h2>Task 1: intake (5 minutes)</h2>
+<pre><code>mkdir -p ~/lab3 && cd ~/lab3
+unzip ~/Downloads/EXEH27-lab3-evidence.zip
+sha256sum -c sha256sums.txt
+jq -r '.event_id' ad-dc-01_security.jsonl | sort | uniq -c
+jq -r '.event_id' bru-ws-0322_events.jsonl | sort | uniq -c
+TZ=UTC capinfos -c -a -e belmont_edge_extended.pcap
+date -u -d '2026-10-07T17:19:44-05:00' +%FT%TZ</code></pre>
+<p>The last line converts a mail-log time to UTC. Use it for every mail time you record.</p>
+<details><summary>Check your answer</summary><p>All hashes OK. Domain controller: 24 × 4624 (logon), 6 × 4625 (failed logon), 11 × 4634 (logoff). Workstation: 26 × 4688 (new process), 1 × 4624, 1 × 4104 (PowerShell script), 1 × 4698 (scheduled task). Capture 22:35:00 to 23:54:38 UTC. 17:19:44−05:00 is <b>22:19:44Z</b>.</p></details>
+
+<h2>Task 2: the way in (10 minutes)</h2>
+<pre><code>grep -v 'attach=none' mail-gw-01_delivery.log
+
+jq -c 'select(.event_id==4688 and (.event_data.CommandLine|test("Temp"))) |
+  [.["@timestamp"], .event_data.ParentProcessName, .event_data.CommandLine]' bru-ws-0322_events.jsonl
+
+jq -c 'select(.event_data.TargetUserName=="t.campbell") |
+  [.["@timestamp"], .event_id, .event_data.LogonType]' ad-dc-01_security.jsonl</code></pre>
+<p>Two emails carry attachments. Only one fits the story: say why the other does not. Find the gap between delivery and the first odd process.</p>
+<details><summary>Check your answer</summary><p><code>Invoice_Q3_Revision.zip</code> from accounts@bill-update.example to t.campbell at 22:19:44Z, spam score 3.1. At <b>22:24:51Z</b> explorer.exe starts <code>cmd.exe /c …\Temp\Invoice_Q3\run.cmd</code> as t.campbell: about five minutes later. The other attachment (schedule.xlsx to j.reid) arrives at 23:52:45Z, after the activity, from a routine sender. Mail delivered and run.cmd executed are <b>confirmed</b>; that run.cmd came from the zip is <b>assessed</b> (same folder name, five minutes later, but no extraction event).</p></details>
+
+<h2>Task 3: the credential (10 minutes)</h2>
+<pre><code>jq -c 'select(.event_id==4625) | [.["@timestamp"], .event_data.TargetUserName,
+  .event_data.WorkstationName, .event_data.SubStatus]' ad-dc-01_security.jsonl
+
+jq -r 'select(.event_data.CommandLine? and (.event_data.CommandLine|test("net use"))) |
+  .["@timestamp"] + " " + .event_data.CommandLine' bru-ws-0322_events.jsonl
+
+grep 'src=10.20.3.22' fw-edge-01_extended.log | grep -v 192.0.2.140
+
+jq -c 'select(.event_id==4624 and .event_data.TargetUserName=="svc-reports") |
+  [.["@timestamp"], .event_data.LogonType, .event_data.WorkstationName]' ad-dc-01_security.jsonl</code></pre>
+<p>Two other accounts also have failures. Give each a verdict (related, unrelated or unknown) and a reason.</p>
+<details><summary>Check your answer</summary><p>From BRU-WS-0322, four <code>net use</code> password guesses against <b>svc-reports</b> between 22:31:10 and 22:33:38Z. The firewall shows SMB to the domain controller at the same seconds, the DC logs three failures, then a successful network logon (type 3) at <b>22:33:40Z</b>. Three sources agree: <b>confirmed</b>. j.reid at 21:52 is one slip on their own workstation followed by success: unrelated. m.clarke at 23:05 is two failures then success from their own workstation during the incident window: <b>unknown</b>, confirm with the user. Do not mark it related.</p></details>
+
+<h2>Task 4: the foothold (10 minutes)</h2>
+<pre><code>jq -r 'select(.event_id==4688 and (.event_data.NewProcessName|test("powershell"))) |
+  .event_data.CommandLine' bru-ws-0322_events.jsonl \
+  | sed 's/.*EncodedCommand //' | base64 -d | iconv -f utf-16le -t utf-8
+
+jq -r 'select(.event_id==4104) | .event_data.ScriptBlockText' bru-ws-0322_events.jsonl
+jq -c 'select(.event_id==4698) | [.["@timestamp"], .event_data.TaskName]' bru-ws-0322_events.jsonl
+jq -c 'select(.event_data.NewProcessName? and (.event_data.NewProcessName|test("schtasks|reg.exe"))) |
+  [.["@timestamp"], .event_data.NewProcessName, .event_data.CommandLine]' bru-ws-0322_events.jsonl</code></pre>
+<p>The first command extracts and decodes a hidden PowerShell command. <b>Read it; never run it.</b> It waits before it does anything: predict when the first network contact should happen.</p>
+<details><summary>Check your answer</summary><p>At <b>22:36:04Z</b> cmd.exe starts hidden PowerShell with an encoded command. Decoded: sleep 300 seconds, one HTTP check to update-check.example, then an HTTPS request every 60 seconds forever. Event 4104 shows the same script ran. Persistence: scheduled task <code>\BRU-Updater</code> at 22:37:13Z and Run value <code>BeltSync</code> at 22:37:20Z, both running the same command. Prediction: 22:36:04 + 300 s = <b>22:41:04Z</b>.</p></details>
+
+<h2>Task 5: the network (10 minutes)</h2>
+<pre><code>grep -c 'dst=192.0.2.140' fw-edge-01_extended.log
+TZ=UTC tshark -r belmont_edge_extended.pcap -Y http.request -T fields -e frame.time -e ip.src -e http.host
+grep -n '23:4[67]' fw-edge-01_extended.log | grep -E '10.20.3.22|198.51.100.7'
+grep 'dst=192.0.2.140' fw-edge-01_extended.log | grep -v 'src=10.20.3.22' | wc -l</code></pre>
+<p>Did your prediction hold? Does any other host reach the address? The flood and the beacon overlap in time: overlap is not the same as a connection. Label the "smokescreen" idea correctly.</p>
+<details><summary>Check your answer</summary><p>First contact <b>22:41:04Z</b>: the prediction holds to the second. 75 firewall lines (one HTTP check, then 74 TLS sessions about 60 seconds apart) to 23:54:04Z. No other host contacts 192.0.2.140 (the last command prints 0). The beacon carries on either side of the 23:47 flood. That the flood was timed to distract is <b>assessed</b>, not confirmed.</p></details>
+
+<h2>Task 6: pull it together (20 minutes)</h2>
+<ol>
+<li>Sort your master timeline by UTC time. Every row has a source, a host and a claim label.</li>
+<li>Give each anomaly a verdict and a reason. List the whole alert queue with:
+<pre><code>jq -r '.[] | [.id,.timestamp,.severity,.acknowledged,.message] | @tsv' belmont_alerts.json</code></pre></li>
+<li>Answer questions 1 to 4 in one sentence each, labelled confirmed, assessed or not known.</li>
+<li>Write the recommendation with five parts: <b>now</b> (first actions, in order), <b>preserve</b>, <b>scope</b> (what else to search for), <b>authorise</b> (who decides) and <b>cost</b> (including the cost of waiting).</li>
+<li>Write one detection rule that would have fired before a person noticed: condition, threshold, time window, severity, and the likely false alarm.</li>
+</ol>
+<details><summary>Compare with a model answer</summary>
+<p><b>1 Way in:</b> a zip attachment opened by t.campbell (assessed); run.cmd executed at 22:24:51Z (confirmed). <b>2 Actions:</b> guessed svc-reports' password and logged on to the domain controller at 22:33:40Z; hidden PowerShell at 22:36Z; task and Run key at 22:37Z; beacon every 60 s from 22:41Z to 23:54Z (all confirmed). <b>3 Active:</b> probably still beaconing, because the evidence ends at 23:54 and the task restarts it at logon (assessed). <b>4 Scope:</b> BRU-WS-0322, t.campbell, svc-reports, and the domain controller as the system they logged on to. No other host is shown, which is not the same as clear.</p>
+<p><b>Recommendation.</b> Preserve: capture BRU-WS-0322's memory, then image the disk, and hash both. Contain: isolate the workstation (powered on until memory is captured), block 192.0.2.140 at the edge, then remove the task and Run value and reset svc-reports and t.campbell. Scope: search every host for 192.0.2.140, BRU-Updater and BeltSync, and check svc-reports logons across the domain. Authorise: the incident commander, not the examiner alone. Cost: the user loses the workstation; waiting means the beacon carries on and restarts at every logon.</p>
+<p><b>Example rule:</b> three failed logons for one service account from a workstation, then a successful network logon, within 5 minutes, source not on an allow list: High. False alarms: a person mistyping a service password; reduce with an allow list of admin workstations.</p></details>
+
+<p class="note">Evidence and exercise adapted from the Institute of Cyber Science, Cyber Security and Defence 101 (Exercise Steady Hand). All data is fictional and uses documentation address ranges.</p>
+</div></main>
+
+<footer class="pad"><div class="wrap"><span>EXEH 27 Cyber Track · Training 19–21 January 2027</span><span><a href="index.html">Material</a> · <a href="setup.html">Lab set-up</a> · <a href="help.html">Help</a></span></div></footer>
+</body>
+</html>
