@@ -16,13 +16,13 @@
 <section class="phead pad"><div class="wrap">
 <p class="kicker">Do this once, before your first lab</p>
 <h1>Lab set-up</h1>
-<p class="lede">Every lab runs in a virtual machine on your own laptop, on a private network that cannot reach your work network or the internet. Set-up takes about 45 minutes, most of it downloading.</p>
+<p class="lede">The labs run in two virtual machines on your own laptop: Kali Linux, which has the tools, and Metasploitable 2, a deliberately vulnerable practice target. Set-up takes about an hour, most of it downloading. Do it before 19 January.</p>
 </div></section>
 
 <main class="section pad"><div class="wrap">
 <div class="req">
 <div><b>16 GB</b><span>laptop RAM</span></div>
-<div><b>100 GB</b><span>free disk space</span></div>
+<div><b>80 GB</b><span>free disk space</span></div>
 <div><b>VT-x / AMD-V</b><span>virtualisation on in the BIOS</span></div>
 <div><b>Admin rights</b><span>to install VirtualBox</span></div>
 </div>
@@ -31,45 +31,44 @@
 <section aria-labelledby="stepsT">
 <h2 id="stepsT" style="font-size:28px;font-weight:800;margin-bottom:16px">Step by step</h2>
 <ol class="steps">
-<li><div><h3>Download the files</h3><p>Open the downloads folder and save every file to one folder on your laptop. The virtual machine files are large; use a fast connection.</p><p style="margin-top:10px"><span class="btn tbc" aria-disabled="true">Downloads folder · link TBC</span></p></div></li>
 <li><div><h3>Install VirtualBox</h3><p>Download it free from <code>virtualbox.org</code> and install it with the default options.</p></div></li>
 <li><div><h3>Check the host-only network</h3><p>In VirtualBox open File › Tools › Network Manager (or Host-only Networks). Make sure one host-only network exists; create one if the list is empty.</p></div></li>
-<li><div><h3>Import each virtual machine</h3><p>File › Import Appliance, choose a <code>.ova</code> file, then Finish. Repeat for each one.</p></div></li>
-<li><div><h3>Set the network to Host-only</h3><p>For every machine: Settings › Network › Adapter 1 › Attached to: Host-only Adapter. Turn off any other adapter.</p></div></li>
-<li><div><h3>Start a machine and note its address</h3><p>Start only the machines the lab needs. When the console shows an IP address, open <code>https://&lt;that address&gt;</code> in your laptop's browser and accept the certificate warning. Log in with the details on the login sheet.</p></div></li>
+<li><div><h3>Add Kali Linux</h3><p>Download the <b>VirtualBox</b> image from <code>kali.org/get-kali</code> (Virtual Machines). Unzip it with 7-Zip and double-click the <code>.vbox</code> file. Give it <b>8 GB of memory</b> (Settings › System). Log in as <code>kali</code> / <code>kali</code>.</p></div></li>
+<li><div><h3>Set Kali's network</h3><p>Settings › Network: Adapter 1 <b>NAT</b> (internet, for installing and updates); Adapter 2 <b>Host-only Adapter</b> (to reach the practice target).</p></div></li>
+<li><div><h3>Install Greenbone on Kali</h3><p>Follow Part 1 of the <a href="lab2.html">Lab 2 guide</a>. The first feed download can take an hour or more, so start it early.</p></div></li>
+<li><div><h3>Add Metasploitable 2</h3><p>Download it from <code>sourceforge.net/projects/metasploitable</code> and unzip it. In VirtualBox: New, type Linux, version Ubuntu (32-bit), 1 GB memory, then <b>Use an existing virtual hard disk file</b> and choose the <code>.vmdk</code>. Set its only adapter to <b>Host-only Adapter</b>. Log in as <code>msfadmin</code> / <code>msfadmin</code>.</p></div></li>
+<li><div><h3>Download the Lab 1 evidence</h3><p>Save <a href="EXEH27-lab1-evidence.zip" download>EXEH27-lab1-evidence.zip</a> and copy it into Kali. The <a href="lab1.html">Lab 1 guide</a> shows how to unzip and check it.</p></div></li>
 </ol>
 </section>
 
 <div style="display:grid;gap:20px">
 <div class="panel">
-<h2>What you download</h2>
+<h2>What you need</h2>
 <div class="scroll"><table class="files">
-<thead><tr><th>File</th><th>What it is</th><th>Used in</th></tr></thead>
+<thead><tr><th>Item</th><th>What it is</th><th>Used in</th></tr></thead>
 <tbody>
-<tr><td>EXEH27-SO-Import.ova</td><td>Security Onion, ready to use</td><td>Lab 1</td></tr>
-<tr><td>EXEH27-Greenbone.ova</td><td>Greenbone vulnerability scanner</td><td>Lab 2</td></tr>
-<tr><td>EXEH27-Target.ova</td><td>Deliberately vulnerable practice target</td><td>Lab 2</td></tr>
-<tr><td>EXEH27-lab-captures.zip</td><td>Practice packet captures</td><td>Labs 1 and 5</td></tr>
-<tr><td>Login sheet</td><td>Usernames and passwords for the machines</td><td>All labs</td></tr>
+<tr><td>Kali Linux (VirtualBox image)</td><td>Analyst VM: Wireshark, tshark, jq and Greenbone</td><td>Labs 1 and 2</td></tr>
+<tr><td>Metasploitable 2</td><td>Deliberately vulnerable practice target</td><td>Lab 2</td></tr>
+<tr><td>EXEH27-lab1-evidence.zip</td><td>Practice logs, alerts and packet captures</td><td>Lab 1</td></tr>
 </tbody></table></div>
-<p class="note" style="margin-bottom:0">Digital forensics files (forensics image and tools) are added with that topic's material.</p>
+<p class="note" style="margin-bottom:0">Files for the incident response and digital forensics labs are added with those topics' material.</p>
 </div>
 <div class="panel">
 <h2>Which machines each lab needs</h2>
 <ul class="dates">
-<li><b>Lab 1</b><span>Security Onion only</span></li>
-<li><b>Lab 2</b><span>Greenbone and the practice target; shut Security Onion down first</span></li>
+<li><b>Lab 1</b><span>Kali only</span></li>
+<li><b>Lab 2</b><span>Kali and Metasploitable 2, on the host-only network</span></li>
 <li><b>Labs 3–5</b><span>Listed in each lab guide</span></li>
 </ul>
-<p class="note" style="margin-bottom:0">Run one lab at a time. Three machines at once will stall a 16 GB laptop.</p>
+<p class="note" style="margin-bottom:0">Metasploitable must never be connected to a bridged, work or home network.</p>
 </div>
 <div class="panel">
 <h2>If something goes wrong</h2>
 <div class="fix">
 <div><b>“VT-x is disabled” or the machine will not start</b><span>Turn on virtualisation in your laptop's BIOS or UEFI settings, then restart.</span></div>
-<div><b>“Not enough memory”</b><span>Close other machines and large apps such as Teams or browsers with many tabs.</span></div>
-<div><b>The web page will not open</b><span>Check the adapter is Host-only, the machine has finished starting, and you typed https.</span></div>
-<div><b>No alerts after importing captures</b><span>Change the time range to the capture dates on the login sheet.</span></div>
+<div><b>“Not enough memory”</b><span>Close other apps. If Kali is still slow, run <code>sudo gvm-stop</code> when you are not using Greenbone.</span></div>
+<div><b>Greenbone page will not open</b><span>Run <code>sudo gvm-check-setup</code>, apply the fix it lists, then <code>sudo gvm-start</code>. Use https and port 9392.</span></div>
+<div><b>Kali cannot reach Metasploitable</b><span>Check both have a Host-only Adapter on the same host-only network, and use the address from <code>ifconfig</code> on Metasploitable.</span></div>
 </div>
 <p style="margin:14px 0 0"><a class="btn" href="help.html">Still stuck? Get help</a></p>
 </div>

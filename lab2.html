@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 2 · EXEH 27 Cyber Training</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav pad"><div class="wrap">
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="#173430" stroke="#6fe3cf"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#6fe3cf" stroke-width="1.6" stroke-dasharray="36 18"/><circle cx="16" cy="16" r="3.2" fill="#f5b54a"/></svg><span>EXEH 27 Cyber Training</span></a>
+<nav class="links" aria-label="Pages"><a href="index.html">Material</a><a href="setup.html">Lab set-up</a><a href="help.html">Help</a></nav>
+</div></header>
+
+<section class="phead pad"><div class="wrap">
+<p class="kicker">Day 1: Detection · Lab 2</p>
+<h1>Scan Metasploitable with Greenbone on Kali</h1>
+<p class="lede">Run a vulnerability scan against a deliberately vulnerable practice machine, read the report, and rank what to fix first by risk, not just by score.</p>
+</div></section>
+
+<main class="section pad"><div class="wrap lab">
+<div class="meta"><span>About 60 minutes, plus one-off set-up</span><span>Kali Linux VM with Greenbone</span><span>Metasploitable 2 VM</span><span>Optional · nothing is handed in</span></div>
+<p style="margin-top:14px"><a class="btn" href="setup.html">Lab set-up guide</a></p>
+
+<div class="callout warn"><b>Scan only Metasploitable 2, and only on the host-only network.</b> Metasploitable is built to be broken into. Never connect it to a bridged, work or home network, and never point Greenbone at any address you are not authorised to scan.</div>
+
+<h2>Part 1: install Greenbone on Kali (before 19 January)</h2>
+<p>Do this once, with Kali connected to the internet through its NAT adapter. The first feed download can take an hour or more, so do not leave it until the day.</p>
+<pre><code>sudo apt update
+sudo apt install -y gvm
+sudo gvm-setup</code></pre>
+<p>At the end, <b>gvm-setup prints the admin password</b>. Write it down. Then check and start the services:</p>
+<pre><code>sudo gvm-check-setup
+sudo gvm-start</code></pre>
+<p>Open <code>https://127.0.0.1:9392</code> in Firefox on Kali, accept the certificate warning, and sign in as <b>admin</b> with the password from gvm-setup. If <code>gvm-check-setup</code> lists a fix, run the command it gives you, then check again.</p>
+<details><summary>Feed still not current?</summary><p>Leave Kali running with internet access and run <code>sudo greenbone-feed-sync</code>, then wait. Administration › Feed Status shows each feed as <b>Current</b> when it is done.</p></details>
+
+<h2>Part 2: get the target's address (5 minutes)</h2>
+<ol>
+<li>Start Metasploitable 2 and log in on its console as <code>msfadmin</code> / <code>msfadmin</code>.</li>
+<li>Run <code>ifconfig eth0</code> and note the <b>inet addr</b>, for example 192.168.56.101.</li>
+<li>On Kali, check you can reach it: <code>ping -c 3 &lt;target address&gt;</code>.</li>
+</ol>
+
+<h2>Part 3: scan (about 40 minutes, mostly waiting)</h2>
+<h3>1. Check the feed</h3>
+<p>Administration › Feed Status. Every feed should be <b>Current</b>. An old feed tests against old knowledge.</p>
+<h3>2. Create the target</h3>
+<p>Configuration › Targets › the new-target icon.</p>
+<ul><li><b>Name:</b> Metasploitable practice target</li><li><b>Hosts:</b> Manual, the Metasploitable address only</li><li><b>Port list:</b> All IANA assigned TCP</li><li>Leave credentials empty: this is an unauthenticated scan</li></ul>
+<h3>3. Create the task</h3>
+<p>Scans › Tasks › the new-task icon.</p>
+<ul><li><b>Scan targets:</b> Metasploitable practice target</li><li><b>Min QoD:</b> 70</li><li><b>Scanner:</b> OpenVAS Default · <b>Scan config:</b> Full and fast</li></ul>
+<h3>4. Run it</h3>
+<p>Press the start (play) icon on the task. Status shows a progress bar, then <b>Done</b>. Do not stop it halfway: the report would be incomplete.</p>
+
+<h2>Part 4: read and rank (20 minutes)</h2>
+<ol>
+<li>Open the report (click the number under Reports) and go to the <b>Results</b> tab. Sort by Severity.</li>
+<li>Open three results and note, for each: severity, QoD, port, solution type, and whether the references mention the CISA Known Exploited Vulnerabilities list.</li>
+<li>Assume the target is a company's <b>public web server</b> that customers rely on. Rank your <b>top five fixes</b> using all five factors from the slides: severity, known exploited, likely exploited, exposure and asset value.</li>
+<li>Write one sentence per finding saying why it sits where it does.</li>
+</ol>
+<details><summary>What to expect</summary><p>Metasploitable 2 is old and unpatched on purpose, so expect dozens of results and several at the top of the severity scale, including services with known backdoors and default or missing passwords. The point of the exercise is the ranking: two findings with the same score are not equal if one is reachable from the internet and known to be exploited, and the other is not.</p></details>
+
+<h2>Write two findings</h2>
+<p>Pick your top two and write each in the five-part format: <b>what happened</b>, <b>evidence</b>, <b>what is affected</b>, <b>recommended action</b>, and <b>confidence</b>. Include the result name, port and severity as evidence.</p>
+
+<p class="note">When you finish, shut Metasploitable down. Run <code>sudo gvm-stop</code> on Kali to free memory.</p>
+</div></main>
+
+<footer class="pad"><div class="wrap"><span>EXEH 27 Cyber Track · Training 19–21 January 2027</span><span><a href="index.html">Material</a> · <a href="setup.html">Lab set-up</a> · <a href="help.html">Help</a></span></div></footer>
+</body>
+</html>

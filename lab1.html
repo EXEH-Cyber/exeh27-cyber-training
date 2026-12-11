@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 1 · EXEH 27 Cyber Training</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav pad"><div class="wrap">
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="#173430" stroke="#6fe3cf"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#6fe3cf" stroke-width="1.6" stroke-dasharray="36 18"/><circle cx="16" cy="16" r="3.2" fill="#f5b54a"/></svg><span>EXEH 27 Cyber Training</span></a>
+<nav class="links" aria-label="Pages"><a href="index.html">Material</a><a href="setup.html">Lab set-up</a><a href="help.html">Help</a></nav>
+</div></header>
+
+<section class="phead pad"><div class="wrap">
+<p class="kicker">Day 1: Detection · Lab 1</p>
+<h1>Triage and hunt in the practice evidence</h1>
+<p class="lede">Find one real alert among the noise and prove it three ways, then hunt a beacon in a packet capture. Everything runs on your Kali VM with tools that are already installed.</p>
+</div></section>
+
+<main class="section pad"><div class="wrap lab">
+<div class="meta"><span>About 90 minutes</span><span>Kali Linux VM</span><span>jq · grep · awk · tshark · Wireshark</span><span>Optional · nothing is handed in</span></div>
+<p style="margin-top:14px"><a class="btn solid" href="EXEH27-lab1-evidence.zip" download>Download the evidence files (zip, 1.4 MB)</a> <a class="btn" href="setup.html">Lab set-up</a></p>
+
+<div class="callout"><b>The scenario.</b> Belmont Regional Utilities is a fictional company. It is 23:40 UTC and the SOC is watching the usual evening traffic: maintenance logins, a scheduled scan, a backup finishing. One alert in the queue is not noise. Your job is to find it, prove it, and then look for what the alerts missed. All files are fictional and use documentation address ranges.</div>
+
+<h2>Before you start</h2>
+<ol>
+<li>Copy the zip into your Kali VM and unzip it into a working folder:
+<pre><code>mkdir -p ~/lab1 && cd ~/lab1
+unzip ~/Downloads/EXEH27-lab1-evidence.zip
+sha256sum -c sha256sums.txt</code></pre>
+Every line should end in <b>OK</b>. Never edit the evidence: work on your copy.</li>
+<li><b>Time rule.</b> All the evidence is in UTC. Put <code>TZ=UTC</code> in front of every tshark command so the times match the firewall log. Jamaica is UTC−5 all year, so 23:47 UTC is 18:47 in Jamaica.</li>
+</ol>
+
+<table>
+<thead><tr><th>File</th><th>What it is</th><th>Part</th></tr></thead>
+<tbody>
+<tr><td><code>practice_auth.log</code></td><td>SSH log from a different server, for the warm-up</td><td>Warm-up</td></tr>
+<tr><td><code>belmont_alerts.json</code></td><td>The alerting tool's export: twelve alerts from the shift</td><td>A</td></tr>
+<tr><td><code>fw-edge-01.log</code></td><td>The edge firewall's connection log for the same window</td><td>A</td></tr>
+<tr><td><code>firstwatch_edge.pcap</code></td><td>Packets captured at the firewall for the same window</td><td>A</td></tr>
+<tr><td><code>belmont_edge_extended.pcap</code></td><td>A longer capture of the whole evening</td><td>B</td></tr>
+<tr><td><code>fw-edge-01_extended.log</code></td><td>The firewall log for the whole evening</td><td>B</td></tr>
+</tbody></table>
+
+<h2>Warm-up: spot the odd lines (5 minutes)</h2>
+<p>Open <code>practice_auth.log</code> with <code>cat practice_auth.log</code>. Use the five questions (who, what, when, where, outcome) and the six suspicion questions (source, timing, rate, direction, sequence, rarity).</p>
+<pre><code>grep "Failed password" practice_auth.log
+grep -c "Failed password" practice_auth.log</code></pre>
+<ol><li>Which lines worry you, and why? How many, how fast, from where, and what happened afterwards?</li><li>Suspicious or malicious? What is your evidence for that word?</li><li>What would you check next?</li></ol>
+<details><summary>Check your answer</summary><p>Five failed passwords from one external address, 192.0.2.88, in nine seconds, trying root, admin and a user that does not exist, then <b>Accepted password for root</b> from the same address two seconds later. The real users log in with keys from internal addresses. That is a brute force that worked: escalate, contain (block the source, change the credential), preserve the logs, then find out what root did next.</p></details>
+
+<h2>Part A: one alert, three ways (25 minutes)</h2>
+<h3>A1. Triage the alert export</h3>
+<p>Find the one alert that is both high severity and still unacknowledged.</p>
+<pre><code>jq '.[] | select(.severity=="high" and .acknowledged==false)' belmont_alerts.json</code></pre>
+<p><code>.[]</code> steps through every alert, <code>select( … )</code> keeps only those where the test is true. Optional: see how much is noise.</p>
+<pre><code>jq '[.[] | .severity] | group_by(.) | map({severity: .[0], count: length})' belmont_alerts.json</code></pre>
+<ol><li>What are the ID, time and message of the alert that matched?</li><li>Why did none of the other eleven qualify, even the medium ones?</li></ol>
+<details><summary>Check your answer</summary><p><b>ALR-10427</b>, 2026-10-07T23:47:02Z: possible TCP SYN flood, multiple source IPs, single destination port, against 198.51.100.7:443. The file has eight low, three medium and one high. The three medium alerts are already acknowledged and each involves a single source. Two low alerts are still open but are informational.</p></details>
+
+<h3>A2. Confirm it in the firewall log</h3>
+<p>The alert names <code>fw-edge-01</code>. Find the raw lines behind it, then count the distinct sources. Build the pipeline one stage at a time.</p>
+<pre><code>grep "SYN_RECV" fw-edge-01.log
+grep "SYN_RECV" fw-edge-01.log | awk -F'src=' '{print $2}' | awk '{print $1}' | sort -u | wc -l</code></pre>
+<ol><li>How many distinct sources, and over what time span?</li><li>How far apart do the normal ALLOW lines earlier in the log arrive, and what is their state?</li></ol>
+<details><summary>Check your answer</summary><p><b>Six</b> sources (45.142.213.21, 194.147.78.3, 101.99.65.142, 77.83.36.9, 185.220.101.47, 91.219.236.18) between 23:46:59.600 and 23:47:02.000, a 2.4-second window. Normal connections earlier arrive 10–20 seconds apart and every one is ESTABLISHED.</p></details>
+
+<h3>A3. Confirm it in the packets</h3>
+<pre><code>TZ=UTC tshark -r firstwatch_edge.pcap -Y "tcp.flags.syn==1 && tcp.flags.ack==0" -T fields -e frame.time_relative -e ip.src -e tcp.dstport</code></pre>
+<p>The filter keeps only opening SYNs. Read the time column before you count rows: it returns more than six on purpose. To see it visually, open the file in Wireshark and apply the same filter.</p>
+<ol><li>How many rows, and how many cluster tightly in time?</li><li>Do the clustered sources match the six from A2?</li><li>Why does seeing the same six in all three sources matter more than seeing them in one?</li></ol>
+<details><summary>Check your answer</summary><p>Nine rows. Three ordinary clients at 0, 20 and 40 seconds each complete their handshake. Six lone SYNs cluster between 414.6 and 417.0 seconds and nothing completes them: the same six addresses, the same target, the same instants as the firewall log. Three independent sources agreeing turns a suspicion into a <b>finding</b>. Next: rate-limit or drop the SYNs at the edge, preserve the evidence, and stay alert, because a flood can be a distraction from something quieter.</p></details>
+
+<h2>Part B: hunt the beacon (45 minutes)</h2>
+<p><b>Hypothesis:</b> a workstation is checking in with an outside server at regular intervals. No alert fired for it. Test the hypothesis with the extended capture and firewall log.</p>
+<pre><code>TZ=UTC capinfos -c -a -e belmont_edge_extended.pcap</code></pre>
+
+<h3>B1. Find the odd one out by counting</h3>
+<pre><code>TZ=UTC tshark -r belmont_edge_extended.pcap \
+  -Y 'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.src==10.20.3.0/24' \
+  -T fields -e ip.src -e ip.dst | sort | uniq -c | sort -rn | head
+
+TZ=UTC tshark -r belmont_edge_extended.pcap \
+  -Y 'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.src==10.20.3.0/24' \
+  -T fields -e ip.src -e ip.dst | sort -u | cut -f1 | uniq -c</code></pre>
+<p>The first command counts new connections by source and destination. The second counts how many different destinations each internal host uses.</p>
+<details><summary>Check your answer</summary><p>10.20.3.22 made <b>75</b> connections to 192.0.2.140; the next busiest pair has 10. Every other host talks to six destinations; 10.20.3.22 talks to only one. That is a lead, not a verdict.</p></details>
+
+<h3>B2. Fingerprint it: interval, size and server name</h3>
+<pre><code># gap in seconds between each new connection, and how often each gap occurs
+TZ=UTC tshark -r belmont_edge_extended.pcap \
+  -Y 'ip.dst==192.0.2.140 && tcp.flags.syn==1 && tcp.flags.ack==0' \
+  -T fields -e frame.time_epoch | awk 'NR>1{printf "%.0f\n",$1-p}{p=$1}' | sort -n | uniq -c
+
+# size of each encrypted session's first packet, and the server name it asks for
+TZ=UTC tshark -r belmont_edge_extended.pcap \
+  -Y 'ip.dst==192.0.2.140 && tls.handshake.type==1' \
+  -T fields -e frame.len -e tls.handshake.extensions_server_name | sort | uniq -c</code></pre>
+<p>For contrast, run the gap command for an ordinary host: change the filter to <code>ip.src==10.20.3.31 && tcp.flags.syn==1 && tcp.flags.ack==0</code>.</p>
+<p>Write one sentence: what the pattern is <b>consistent with</b>, and what you <b>cannot</b> say.</p>
+<details><summary>Check your answer</summary><p>Gaps cluster tightly around <b>60 seconds</b> (58–62). All 74 encrypted sessions start with a 155-byte packet asking for <b>update-check.example</b>. The ordinary host's gaps are scattered and its packet sizes vary. Good wording: "consistent with automated check-ins about every 60 seconds". You cannot say it is malware from this alone: you need the program behind it.</p></details>
+
+<h3>B3. Read the one conversation that is not encrypted</h3>
+<pre><code>TZ=UTC tshark -r belmont_edge_extended.pcap -Y http.request \
+  -T fields -e frame.time -e ip.src -e ip.dst -e http.host -e http.request.uri -e http.user_agent
+tshark -r belmont_edge_extended.pcap -Y http.request -T fields -e tcp.stream
+tshark -r belmont_edge_extended.pcap -q -z follow,tcp,ascii,&lt;stream number&gt;</code></pre>
+<p>In Wireshark: filter on <code>http</code>, right-click the request, then Follow › TCP Stream.</p>
+<details><summary>Check your answer</summary><p>One request at 22:41:04 UTC from 10.20.3.22: <code>GET /check?id=BRU-WS-0322</code> to update-check.example with user agent <b>BeltSync/1.0</b> (stream 13). The reply tells the host <code>interval=60</code>, <code>proto=tls</code>, <code>next=443</code>: check in every 60 seconds over TLS. That explains the pattern in B2.</p></details>
+
+<h3>B4. Line it up with the firewall</h3>
+<pre><code>grep -c 'dst=192.0.2.140' fw-edge-01_extended.log
+grep 'dst=192.0.2.140' fw-edge-01_extended.log | sed -n '1p;$p'
+grep -n '23:4[67]' fw-edge-01_extended.log | grep -E '10.20.3.22|198.51.100.7'</code></pre>
+<p>Does the firewall agree with the capture? What was the beacon doing while the SYN flood from Part A was happening?</p>
+<details><summary>Check your answer</summary><p>75 firewall lines to the address, first 22:41:04 and last 23:54:04 UTC: the same as the capture. The beacon kept checking in either side of the flood (23:46:05 and 23:47:05). <b>Confirmed</b> (two sources): the workstation contacted 192.0.2.140 about every 60 seconds from 22:41 to 23:54 UTC, through the flood. <b>Assessed</b>: the flood may have been timed to distract. <b>Not shown</b>: what the traffic carried or who runs the server.</p></details>
+
+<h2>Write two findings</h2>
+<p>Write one finding for Part A and one for Part B, using the five-part format from the slides: <b>what happened</b>, <b>evidence</b>, <b>what is affected</b>, <b>recommended action</b>, and <b>confidence</b>. Keep each to five short lines. If someone else could not act on it, rewrite it.</p>
+
+<p class="note">Evidence and exercises adapted from the Institute of Cyber Science, Cyber Security and Defence 101. All data is fictional.</p>
+</div></main>
+
+<footer class="pad"><div class="wrap"><span>EXEH 27 Cyber Track · Training 19–21 January 2027</span><span><a href="index.html">Material</a> · <a href="setup.html">Lab set-up</a> · <a href="help.html">Help</a></span></div></footer>
+</body>
+</html>
