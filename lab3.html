@@ -69,7 +69,7 @@ jq -c 'select(.event_id==4688 and (.event_data.CommandLine|test("Temp"))) |
 jq -c 'select(.event_data.TargetUserName=="t.campbell") |
   [.["@timestamp"], .event_id, .event_data.LogonType]' ad-dc-01_security.jsonl</code></pre>
 <p>Two emails carry attachments. Only one fits the story: say why the other does not. Find the gap between delivery and the first odd process.</p>
-<details><summary>Check your answer</summary><p><code>Invoice_Q3_Revision.zip</code> from accounts@bill-update.example to t.campbell at 22:19:44Z, spam score 3.1. At <b>22:24:51Z</b> explorer.exe starts <code>cmd.exe /c …\Temp\Invoice_Q3\run.cmd</code> as t.campbell: about five minutes later. The other attachment (schedule.xlsx to j.reid) arrives at 23:52:45Z, after the activity, from a routine sender. Mail delivered and run.cmd executed are <b>confirmed</b>; that run.cmd came from the zip is <b>assessed</b> (same folder name, five minutes later, but no extraction event).</p></details>
+<details><summary>Check your answer</summary><p><code>Invoice_Q3_Revision.zip</code> from accounts@bill-update-notice.com to t.campbell at 22:19:44Z, spam score 3.1. At <b>22:24:51Z</b> explorer.exe starts <code>cmd.exe /c …\Temp\Invoice_Q3\run.cmd</code> as t.campbell: about five minutes later. The other attachment (schedule.xlsx to j.reid) arrives at 23:52:45Z, after the activity, from a routine sender. Mail delivered and run.cmd executed are <b>confirmed</b>; that run.cmd came from the zip is <b>assessed</b> (same folder name, five minutes later, but no extraction event).</p></details>
 
 <h2>Task 3: the credential (10 minutes)</h2>
 <pre><code>jq -c 'select(.event_id==4625) | [.["@timestamp"], .event_data.TargetUserName,
