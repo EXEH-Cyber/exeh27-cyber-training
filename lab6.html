@@ -76,7 +76,7 @@
 <table><thead><tr><th>#</th><th>Finding</th><th>IDs</th><th>Label</th></tr></thead><tbody>
 <tr><td>F1</td><td>A script ran from a Temp folder named after the attachment, five minutes after it was delivered (22:19:44 and 22:24:51 UTC, 7 Oct). The zip is the likely way in.</td><td>E1, E3</td><td>assessed</td></tr>
 <tr><td>F2</td><td>The same host tried the svc-reports password four times, 22:31:10 to 22:33:38 UTC; the first three failed and the fourth gave a logon at 22:33:40.</td><td>E2, E3, E4</td><td>confirmed</td></tr>
-<tr><td>F3</td><td>Hidden PowerShell started at 22:36:04 UTC and by 22:37:20 was set to restart through a scheduled task and a Run value. The script waits 300 s, then calls update-check.example every 60 s.</td><td>E3</td><td>confirmed (two log channels)</td></tr>
+<tr><td>F3</td><td>Hidden PowerShell started at 22:36:04 UTC and by 22:37:20 was set to restart through a scheduled task and a Run value. The script waits 300 s, then calls cdn.beltsync-app.net every 60 s.</td><td>E3</td><td>confirmed (two log channels)</td></tr>
 <tr><td>F4</td><td>BRU-WS-0322 connected to 192.0.2.140 75 times, 22:41:04 to 23:54:04 UTC: one HTTP request, then 74 TLS about 60 s apart.</td><td>E6, E7, E3</td><td>confirmed</td></tr>
 </tbody></table>
 <p>The traffic is encrypted, so neither E6 nor E7 shows what it carries. Writing that data was stolen, or commands were sent, goes past the evidence.</p></details>
@@ -96,7 +96,7 @@
 <p>The USB row is assessed: one file, and the serial match links the stick to this host, not to the incident. Whether the flood was meant to hide the beacon belongs in the gaps, not the timeline.</p></details>
 <details><summary>Compare your gaps and recommendation</summary>
 <p><b>Gaps:</b> what the 75 connections carry and who runs 192.0.2.140 (resolve with memory from BRU-WS-0322 and the hosting provider's records). Whether any other host is affected (E6 shows no other host connecting, which is not the same as clear; search every host and the edge logs for the indicators). Whether the zip was the way in, and what run.cmd contains (collect the mailbox and the file). Whether the USB stick played any part.</p>
-<p><b>Recommendation:</b> capture memory of BRU-WS-0322, then image the disk, and hash both; keep E1 to E7. Isolate the workstation, powered on, until memory is captured; block 192.0.2.140 and update-check.example at the edge. Search all hosts for the indicators. After the images, remove the task and the Run value and reset svc-reports and t.campbell. The incident commander authorises the isolation, block and resets. Cost: the user loses the workstation. Waiting also costs: the beacon carries on, and restarts at every logon.</p></details>
+<p><b>Recommendation:</b> capture memory of BRU-WS-0322, then image the disk, and hash both; keep E1 to E7. Isolate the workstation, powered on, until memory is captured; block 192.0.2.140 and cdn.beltsync-app.net at the edge. Search all hosts for the indicators. After the images, remove the task and the Run value and reset svc-reports and t.campbell. The incident commander authorises the isolation, block and resets. Cost: the user loses the workstation. Waiting also costs: the beacon carries on, and restarts at every logon.</p></details>
 
 <h2>Part C: check your own report (5 minutes)</h2>
 <table>

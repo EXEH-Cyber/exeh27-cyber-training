@@ -102,7 +102,7 @@ TZ=UTC tshark -r belmont_edge_extended.pcap \
   -T fields -e frame.len -e tls.handshake.extensions_server_name | sort | uniq -c</code></pre>
 <p>For contrast, run the gap command for an ordinary host: change the filter to <code>ip.src==10.20.3.31 && tcp.flags.syn==1 && tcp.flags.ack==0</code>.</p>
 <p>Write one sentence: what the pattern is <b>consistent with</b>, and what you <b>cannot</b> say.</p>
-<details><summary>Check your answer</summary><p>Gaps cluster tightly around <b>60 seconds</b> (58–62). All 74 encrypted sessions start with a 155-byte packet asking for <b>update-check.example</b>. The ordinary host's gaps are scattered and its packet sizes vary. Good wording: "consistent with automated check-ins about every 60 seconds". You cannot say it is malware from this alone: you need the program behind it.</p></details>
+<details><summary>Check your answer</summary><p>Gaps cluster tightly around <b>60 seconds</b> (58–62). All 74 encrypted sessions start with a 155-byte packet asking for <b>cdn.beltsync-app.net</b>. The ordinary host's gaps are scattered and its packet sizes vary. Good wording: "consistent with automated check-ins about every 60 seconds". You cannot say it is malware from this alone: you need the program behind it.</p></details>
 
 <h3>B3. Read the one conversation that is not encrypted</h3>
 <pre><code>TZ=UTC tshark -r belmont_edge_extended.pcap -Y http.request \
@@ -110,7 +110,7 @@ TZ=UTC tshark -r belmont_edge_extended.pcap \
 tshark -r belmont_edge_extended.pcap -Y http.request -T fields -e tcp.stream
 tshark -r belmont_edge_extended.pcap -q -z follow,tcp,ascii,&lt;stream number&gt;</code></pre>
 <p>In Wireshark: filter on <code>http</code>, right-click the request, then Follow › TCP Stream.</p>
-<details><summary>Check your answer</summary><p>One request at 22:41:04 UTC from 10.20.3.22: <code>GET /check?id=BRU-WS-0322</code> to update-check.example with user agent <b>BeltSync/1.0</b> (stream 13). The reply tells the host <code>interval=60</code>, <code>proto=tls</code>, <code>next=443</code>: check in every 60 seconds over TLS. That explains the pattern in B2.</p></details>
+<details><summary>Check your answer</summary><p>One request at 22:41:04 UTC from 10.20.3.22: <code>GET /check?id=BRU-WS-0322</code> to cdn.beltsync-app.net with user agent <b>BeltSync/1.0</b> (stream 13). The reply tells the host <code>interval=60</code>, <code>proto=tls</code>, <code>next=443</code>: check in every 60 seconds over TLS. That explains the pattern in B2.</p></details>
 
 <h3>B4. Line it up with the firewall</h3>
 <pre><code>grep -c 'dst=192.0.2.140' fw-edge-01_extended.log

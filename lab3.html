@@ -95,7 +95,7 @@ jq -c 'select(.event_id==4698) | [.["@timestamp"], .event_data.TaskName]' bru-ws
 jq -c 'select(.event_data.NewProcessName? and (.event_data.NewProcessName|test("schtasks|reg.exe"))) |
   [.["@timestamp"], .event_data.NewProcessName, .event_data.CommandLine]' bru-ws-0322_events.jsonl</code></pre>
 <p>The first command extracts and decodes a hidden PowerShell command. <b>Read it; never run it.</b> It waits before it does anything: predict when the first network contact should happen.</p>
-<details><summary>Check your answer</summary><p>At <b>22:36:04Z</b> cmd.exe starts hidden PowerShell with an encoded command. Decoded: sleep 300 seconds, one HTTP check to update-check.example, then an HTTPS request every 60 seconds forever. Event 4104 shows the same script ran. Persistence: scheduled task <code>\BRU-Updater</code> at 22:37:13Z and Run value <code>BeltSync</code> at 22:37:20Z, both running the same command. Prediction: 22:36:04 + 300 s = <b>22:41:04Z</b>.</p></details>
+<details><summary>Check your answer</summary><p>At <b>22:36:04Z</b> cmd.exe starts hidden PowerShell with an encoded command. Decoded: sleep 300 seconds, one HTTP check to cdn.beltsync-app.net, then an HTTPS request every 60 seconds forever. Event 4104 shows the same script ran. Persistence: scheduled task <code>\BRU-Updater</code> at 22:37:13Z and Run value <code>BeltSync</code> at 22:37:20Z, both running the same command. Prediction: 22:36:04 + 300 s = <b>22:41:04Z</b>.</p></details>
 
 <h2>Task 5: the network (10 minutes)</h2>
 <pre><code>grep -c 'dst=192.0.2.140' fw-edge-01_extended.log
