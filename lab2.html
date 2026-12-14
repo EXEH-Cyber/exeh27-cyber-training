@@ -23,6 +23,14 @@
 <div class="meta"><span>About 60 minutes, plus one-off set-up</span><span>Kali Linux VM with Greenbone</span><span>Metasploitable 2 VM</span><span>Optional · nothing is handed in</span></div>
 <p style="margin-top:14px"><a class="btn" href="setup.html">Lab set-up guide</a> <a class="btn" href="EXEH27-Lab-2.pdf" download>Lab guide (PDF)</a></p>
 
+<h2>Start your VM</h2>
+<ol>
+<li>Open VirtualBox. Check that both VMs use the host-only network (Settings › Network): Kali has NAT plus Host-only; Metasploitable 2 has Host-only only.</li>
+<li>Start <b>Metasploitable 2</b> first and leave it at its login prompt. Part 2 below tells you how to log in and find its address.</li>
+<li>Start your <b>Kali Linux</b> VM and log in as <code>kali</code> / <code>kali</code>, or with your own password. Commands that start with <code>sudo</code> ask for this password.</li>
+<li>Open a terminal: the black terminal icon in the top bar, or <b>Ctrl+Alt+T</b>. Every command in this lab is typed there.</li>
+</ol>
+
 <div class="callout warn"><b>Scan only Metasploitable 2, and only on the host-only network.</b> Metasploitable is built to be broken into. Never connect it to a bridged, work or home network, and never point Greenbone at any address you are not authorised to scan.</div>
 
 <h2>Part 1: install Greenbone on Kali (before 19 January)</h2>

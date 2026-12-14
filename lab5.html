@@ -23,6 +23,14 @@
 <div class="meta"><span>About 60 minutes</span><span>Kali Linux VM</span><span>The Sleuth Kit · xxd · Autopsy (optional)</span><span>Optional · nothing is handed in</span></div>
 <p style="margin-top:14px"><a class="btn solid" href="EXEH27-lab5-evidence.zip" download>Download the evidence file (zip, 75 KB)</a> <a class="btn" href="setup.html">Lab set-up</a> <a class="btn" href="EXEH27-Lab-5.pdf" download>Lab guide (PDF)</a></p>
 
+<h2>Start your VM</h2>
+<ol>
+<li>Open VirtualBox and start your <b>Kali Linux</b> VM. This lab needs Kali only: the optional Autopsy part runs on your Windows laptop.</li>
+<li>Log in as <code>kali</code> / <code>kali</code>, or with your own password if you changed it. Commands that start with <code>sudo</code> ask for this password.</li>
+<li>In Kali, open Firefox, come to this page and download the evidence zip into <code>~/Downloads</code>. If you downloaded it on your laptop instead, drag it into the Kali window or copy it across through a shared folder.</li>
+<li>Open a terminal: the black terminal icon in the top bar, or <b>Ctrl+Alt+T</b>. Every command in this lab is typed there.</li>
+</ol>
+
 <div class="callout"><b>The brief.</b> Investigators at Belmont Regional Utilities (fictional) found a USB stick labelled BILLING BACKUP in the billing office on Wednesday 7 October. It is exhibit <b>EXH-USB-01</b>. Its owner says it holds only the month-end billing exports. Find out what it really holds, and say only what the evidence shows.</div>
 
 <p>The evidence is <code>belmont_usb01.img</code>, a raw image of the 64 MiB stick. The Sleuth Kit is already on Kali; if a command is missing, run <code>sudo apt install sleuthkit</code>.</p>
