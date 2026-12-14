@@ -25,7 +25,7 @@
 
 <h2>Start your VM</h2>
 <ol>
-<li>Open VirtualBox. Check that both VMs use the host-only network (Settings › Network): Kali has NAT plus Host-only; Metasploitable 2 has Host-only only.</li>
+<li>Open VirtualBox or VMware Workstation. Check that both VMs use the host-only network: Kali has NAT plus Host-only; Metasploitable 2 has Host-only only. In VirtualBox this is Settings › Network; in VMware, VM › Settings › Network Adapter, where Host-only is VMnet1.</li>
 <li>Start <b>Metasploitable 2</b> first and leave it at its login prompt. Part 2 below tells you how to log in and find its address.</li>
 <li>Start your <b>Kali Linux</b> VM and log in as <code>kali</code> / <code>kali</code>, or with your own password. Commands that start with <code>sudo</code> ask for this password.</li>
 <li>Open a terminal: the black terminal icon in the top bar, or <b>Ctrl+Alt+T</b>. Every command in this lab is typed there.</li>
@@ -38,9 +38,11 @@
 <pre><code>sudo apt update
 sudo apt install -y gvm
 sudo gvm-setup</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>sudo</code></td><td>Runs the command as administrator; it asks for your Kali password.</td></tr><tr><td><code>apt update</code></td><td>Refreshes Kali's list of available software.</td></tr><tr><td><code>apt install -y gvm</code></td><td>Installs Greenbone (gvm). <code>-y</code> answers yes to the prompt.</td></tr><tr><td><code>gvm-setup</code></td><td>Sets up the database and downloads the vulnerability feeds. It prints the admin password at the end.</td></tr></tbody></table>
 <p>At the end, <b>gvm-setup prints the admin password</b>. Write it down. Then check and start the services:</p>
 <pre><code>sudo gvm-check-setup
 sudo gvm-start</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>gvm-check-setup</code></td><td>Checks that every Greenbone part is installed and running, and suggests a fix if not.</td></tr><tr><td><code>gvm-start</code></td><td>Starts the Greenbone services. Run it each time you restart Kali.</td></tr></tbody></table>
 <p>Open <code>https://127.0.0.1:9392</code> in Firefox on Kali, accept the certificate warning, and sign in as <b>admin</b> with the password from gvm-setup. If <code>gvm-check-setup</code> lists a fix, run the command it gives you, then check again.</p>
 <details><summary>Feed still not current?</summary><p>Leave Kali running with internet access and run <code>sudo greenbone-feed-sync</code>, then wait. Administration › Feed Status shows each feed as <b>Current</b> when it is done.</p></details>
 

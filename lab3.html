@@ -25,7 +25,7 @@
 
 <h2>Start your VM</h2>
 <ol>
-<li>Open VirtualBox and start your <b>Kali Linux</b> VM. This lab needs Kali only.</li>
+<li>Open VirtualBox (or VMware Workstation) and start your <b>Kali Linux</b> VM. This lab needs Kali only.</li>
 <li>Log in as <code>kali</code> / <code>kali</code>, or with your own password if you changed it.</li>
 <li>In Kali, open Firefox, come to this page and download the evidence zip into <code>~/Downloads</code>. If you downloaded it on your laptop instead, drag it into the Kali window or copy it across through a shared folder.</li>
 <li>Open a terminal: the black terminal icon in the top bar, or <b>Ctrl+Alt+T</b>. Every command in this lab is typed there.</li>
@@ -65,6 +65,7 @@ jq -r '.event_id' ad-dc-01_security.jsonl | sort | uniq -c
 jq -r '.event_id' bru-ws-0322_events.jsonl | sort | uniq -c
 TZ=UTC capinfos -c -a -e belmont_edge_extended.pcap
 date -u -d '2026-10-07T17:19:44-05:00' +%FT%TZ</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>mkdir -p ~/lab3 &amp;&amp; cd ~/lab3</code></td><td>Makes a lab3 folder in your home folder and moves into it.</td></tr><tr><td><code>unzip …</code></td><td>Extracts the evidence files here.</td></tr><tr><td><code>sha256sum -c sha256sums.txt</code></td><td>Checks every file against its recorded hash. Every line should say OK.</td></tr><tr><td><code>jq -r &#x27;.event_id&#x27; … | sort | uniq -c</code></td><td>The logs are JSON Lines: one event per line. This prints each event's ID (<code>-r</code>: as plain text), then counts how many of each.</td></tr><tr><td><code>TZ=UTC capinfos -c -a -e</code></td><td>Packet count, first and last packet times of the capture, in UTC.</td></tr><tr><td><code>date -u -d &#x27;…&#x27; +%FT%TZ</code></td><td>Converts a time with an offset into UTC. <code>-d</code> is the time to convert, <code>-u</code> shows the result in UTC, and <code>+%FT%TZ</code> sets the format, for example 2026-10-07T22:19:44Z.</td></tr></tbody></table>
 <p>The last line converts a mail-log time to UTC. Use it for every mail time you record.</p>
 <details><summary>Check your answer</summary><p>All hashes OK. Domain controller: 24 × 4624 (logon), 6 × 4625 (failed logon), 11 × 4634 (logoff). Workstation: 26 × 4688 (new process), 1 × 4624, 1 × 4104 (PowerShell script), 1 × 4698 (scheduled task). Capture 22:35:00 to 23:54:38 UTC. 17:19:44−05:00 is <b>22:19:44Z</b>.</p></details>
 
@@ -76,6 +77,7 @@ jq -c 'select(.event_id==4688 and (.event_data.CommandLine|test("Temp"))) |
 
 jq -c 'select(.event_data.TargetUserName=="t.campbell") |
   [.["@timestamp"], .event_id, .event_data.LogonType]' ad-dc-01_security.jsonl</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>grep -v &#x27;attach=none&#x27;</code></td><td><code>-v</code> shows the lines that do <b>not</b> match: only the emails that had an attachment.</td></tr><tr><td><code>jq -c</code></td><td><code>-c</code> prints each result on one line.</td></tr><tr><td><code>select(.event_id==4688 and …test(&quot;Temp&quot;))</code></td><td>Keeps new-process events (4688) whose command line contains "Temp". <code>test()</code> checks whether the text contains a pattern.</td></tr><tr><td><code>[.[&quot;@timestamp&quot;], …]</code></td><td>Prints only the chosen fields, in brackets: the time, the parent program and the command line. <code>@timestamp</code> needs the <code>.["…"]</code> form because of the @.</td></tr><tr><td><code>select(.event_data.TargetUserName==&quot;t.campbell&quot;)</code></td><td>Every event for that user, with the time, event ID and logon type.</td></tr></tbody></table>
 <p>Two emails carry attachments. Only one fits the story: say why the other does not. Find the gap between delivery and the first odd process.</p>
 <details><summary>Check your answer</summary><p><code>Invoice_Q3_Revision.zip</code> from accounts@bill-update-notice.com to t.campbell at 22:19:44Z, spam score 3.1. At <b>22:24:51Z</b> explorer.exe starts <code>cmd.exe /c …\Temp\Invoice_Q3\run.cmd</code> as t.campbell: about five minutes later. The other attachment (schedule.xlsx to j.reid) arrives at 23:52:45Z, after the activity, from a routine sender. Mail delivered and run.cmd executed are <b>confirmed</b>; that run.cmd came from the zip is <b>assessed</b> (same folder name, five minutes later, but no extraction event).</p></details>
 
@@ -90,6 +92,7 @@ grep 'src=10.20.3.22' fw-edge-01_extended.log | grep -v 192.0.2.140
 
 jq -c 'select(.event_id==4624 and .event_data.TargetUserName=="svc-reports") |
   [.["@timestamp"], .event_data.LogonType, .event_data.WorkstationName]' ad-dc-01_security.jsonl</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>select(.event_id==4625)</code></td><td>Failed logons, with the time, account, workstation and SubStatus (the reason code: 0xC000006A means wrong password).</td></tr><tr><td><code>.event_data.CommandLine?</code></td><td>The <code>?</code> skips events that have no command line instead of stopping with an error.</td></tr><tr><td><code>test(&quot;net use&quot;)</code></td><td><code>net use</code> connects to a network share and can take a password, so repeated runs are password guesses.</td></tr><tr><td><code>grep &#x27;src=10.20.3.22&#x27; … | grep -v 192.0.2.140</code></td><td>The workstation's firewall lines, leaving out the beacon traffic.</td></tr><tr><td><code>select(.event_id==4624 and …==&quot;svc-reports&quot;)</code></td><td>Successful logons by the service account. Logon type 3 is a network logon.</td></tr></tbody></table>
 <p>Two other accounts also have failures. Give each a verdict (related, unrelated or unknown) and a reason.</p>
 <details><summary>Check your answer</summary><p>From BRU-WS-0322, four <code>net use</code> password guesses against <b>svc-reports</b> between 22:31:10 and 22:33:38Z. The firewall shows SMB to the domain controller at the same seconds, the DC logs three failures, then a successful network logon (type 3) at <b>22:33:40Z</b>. Three sources agree: <b>confirmed</b>. j.reid at 21:52 is one slip on their own workstation followed by success: unrelated. m.clarke at 23:05 is two failures then success from their own workstation during the incident window: <b>unknown</b>, confirm with the user. Do not mark it related.</p></details>
 
@@ -102,6 +105,7 @@ jq -r 'select(.event_id==4104) | .event_data.ScriptBlockText' bru-ws-0322_events
 jq -c 'select(.event_id==4698) | [.["@timestamp"], .event_data.TaskName]' bru-ws-0322_events.jsonl
 jq -c 'select(.event_data.NewProcessName? and (.event_data.NewProcessName|test("schtasks|reg.exe"))) |
   [.["@timestamp"], .event_data.NewProcessName, .event_data.CommandLine]' bru-ws-0322_events.jsonl</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>jq -r … .event_data.CommandLine</code></td><td>Prints the full command line of the PowerShell process.</td></tr><tr><td><code>sed &#x27;s/.*EncodedCommand //&#x27;</code></td><td>Deletes everything up to and including "EncodedCommand ", leaving only the encoded text.</td></tr><tr><td><code>base64 -d</code></td><td>Decodes it from base64.</td></tr><tr><td><code>iconv -f utf-16le -t utf-8</code></td><td>Converts Windows' UTF-16 text into normal readable text. Read it; never run it.</td></tr><tr><td><code>select(.event_id==4104)</code></td><td>PowerShell script-block logging: the script that actually ran.</td></tr><tr><td><code>select(.event_id==4698)</code></td><td>A scheduled task was created.</td></tr><tr><td><code>test(&quot;schtasks|reg.exe&quot;)</code></td><td>The programs that create scheduled tasks and registry Run values. <code>|</code> means "or".</td></tr></tbody></table>
 <p>The first command extracts and decodes a hidden PowerShell command. <b>Read it; never run it.</b> It waits before it does anything: predict when the first network contact should happen.</p>
 <details><summary>Check your answer</summary><p>At <b>22:36:04Z</b> cmd.exe starts hidden PowerShell with an encoded command. Decoded: sleep 300 seconds, one HTTP check to cdn.beltsync-app.net, then an HTTPS request every 60 seconds forever. Event 4104 shows the same script ran. Persistence: scheduled task <code>\BRU-Updater</code> at 22:37:13Z and Run value <code>BeltSync</code> at 22:37:20Z, both running the same command. Prediction: 22:36:04 + 300 s = <b>22:41:04Z</b>.</p></details>
 
@@ -110,6 +114,7 @@ jq -c 'select(.event_data.NewProcessName? and (.event_data.NewProcessName|test("
 TZ=UTC tshark -r belmont_edge_extended.pcap -Y http.request -T fields -e frame.time -e ip.src -e http.host
 grep -n '23:4[67]' fw-edge-01_extended.log | grep -E '10.20.3.22|198.51.100.7'
 grep 'dst=192.0.2.140' fw-edge-01_extended.log | grep -v 'src=10.20.3.22' | wc -l</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>grep -c &#x27;dst=192.0.2.140&#x27;</code></td><td>Counts the firewall lines to the beacon address.</td></tr><tr><td><code>tshark … -Y http.request -T fields …</code></td><td>The unencrypted web request: time, source and site.</td></tr><tr><td><code>grep -n &#x27;23:4[67]&#x27; … | grep -E &#x27;…&#x27;</code></td><td>Lines from 23:46 or 23:47 that mention the workstation or the flood target, with line numbers.</td></tr><tr><td><code>grep -v &#x27;src=10.20.3.22&#x27; | wc -l</code></td><td>Lines to the beacon address from any <b>other</b> source. 0 means no other host contacted it.</td></tr></tbody></table>
 <p>Did your prediction hold? Does any other host reach the address? The flood and the beacon overlap in time: overlap is not the same as a connection. Label the "smokescreen" idea correctly.</p>
 <details><summary>Check your answer</summary><p>First contact <b>22:41:04Z</b>: the prediction holds to the second. 75 firewall lines (one HTTP check, then 74 TLS sessions about 60 seconds apart) to 23:54:04Z. No other host contacts 192.0.2.140 (the last command prints 0). The beacon carries on either side of the 23:47 flood. That the flood was timed to distract is <b>assessed</b>, not confirmed.</p></details>
 
@@ -117,7 +122,8 @@ grep 'dst=192.0.2.140' fw-edge-01_extended.log | grep -v 'src=10.20.3.22' | wc -
 <ol>
 <li>Sort your master timeline by UTC time. Every row has a source, a host and a claim label.</li>
 <li>Give each anomaly a verdict and a reason. List the whole alert queue with:
-<pre><code>jq -r '.[] | [.id,.timestamp,.severity,.acknowledged,.message] | @tsv' belmont_alerts.json</code></pre></li>
+<pre><code>jq -r '.[] | [.id,.timestamp,.severity,.acknowledged,.message] | @tsv' belmont_alerts.json</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>.[] | [ … ] | @tsv</code></td><td>Steps through each alert, picks five fields and prints them as tab-separated columns.</td></tr></tbody></table></li>
 <li>Answer questions 1 to 4 in one sentence each, labelled confirmed, assessed or not known.</li>
 <li>Write the recommendation with five parts: <b>now</b> (first actions, in order), <b>preserve</b>, <b>scope</b> (what else to search for), <b>authorise</b> (who decides) and <b>cost</b> (including the cost of waiting).</li>
 <li>Write one detection rule that would have fired before a person noticed: condition, threshold, time window, severity, and the likely false alarm.</li>

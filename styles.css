@@ -165,3 +165,5 @@ h2{break-after:avoid}
 details>summary{list-style:none;font-weight:700}
 a{color:var(--ink)}
 }
+table.cmds td:first-child{width:36%}
+table.cmds td{vertical-align:top}

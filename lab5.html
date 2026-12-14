@@ -25,7 +25,7 @@
 
 <h2>Start your VM</h2>
 <ol>
-<li>Open VirtualBox and start your <b>Kali Linux</b> VM. This lab needs Kali only: the optional Autopsy part runs on your Windows laptop.</li>
+<li>Open VirtualBox (or VMware Workstation) and start your <b>Kali Linux</b> VM. This lab needs Kali only: the optional Autopsy part runs on your Windows laptop.</li>
 <li>Log in as <code>kali</code> / <code>kali</code>, or with your own password if you changed it. Commands that start with <code>sudo</code> ask for this password.</li>
 <li>In Kali, open Firefox, come to this page and download the evidence zip into <code>~/Downloads</code>. If you downloaded it on your laptop instead, drag it into the Kali window or copy it across through a shared folder.</li>
 <li>Open a terminal: the black terminal icon in the top bar, or <b>Ctrl+Alt+T</b>. Every command in this lab is typed there.</li>
@@ -40,11 +40,13 @@
 unzip ~/Downloads/EXEH27-lab5-evidence.zip
 sha256sum belmont_usb01.img
 md5sum belmont_usb01.img</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>mkdir -p … &amp;&amp; cd …</code></td><td>Makes a case folder and moves into it.</td></tr><tr><td><code>unzip …</code></td><td>Extracts the image file.</td></tr><tr><td><code>sha256sum / md5sum</code></td><td>Records the image's fingerprints before you touch it.</td></tr></tbody></table>
 <details><summary>Check your answer</summary><p>SHA-256 <code>1b29c65b1bb7…853deb3c</code>; MD5 <code>33a54717…3b41</code>. Write both in your log before you open anything.</p></details>
 
 <h2>Task 2: the layout (8 minutes)</h2>
 <pre><code>mmls belmont_usb01.img
 fsstat -o 2048 belmont_usb01.img | head -20</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>mmls</code></td><td>Lists the partitions in a disk image and where each starts, in sectors.</td></tr><tr><td><code>fsstat -o 2048</code></td><td>Describes the file system that starts at sector 2048: type, label, volume ID and cluster size.</td></tr><tr><td><code>| head -20</code></td><td>Shows only the first 20 lines.</td></tr></tbody></table>
 <p><code>mmls</code> lists the partitions. <code>-o 2048</code> tells each Sleuth Kit tool where the file system starts, in sectors. Record the partition table type, where the partition starts, the file system and the volume label and ID.</p>
 <details><summary>Check your answer</summary><p>DOS (MBR) table. One FAT32 partition from sector 2048, 129,024 sectors. Volume label <b>BILLING_BKP</b>, volume ID <b>0x5e1b0a11</b>. Keep that ID: Lab 6 uses it.</p></details>
 
@@ -54,8 +56,10 @@ fsstat -o 2048 belmont_usb01.img | head -20</code></pre>
 sudo mount -o ro,loop,offset=1048576 belmont_usb01.img /mnt/usb
 find /mnt/usb -type f
 sudo umount /mnt/usb</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>sudo mkdir -p /mnt/usb</code></td><td>Makes an empty folder to attach the image to. <code>sudo</code> runs it as administrator.</td></tr><tr><td><code>mount -o ro,loop,offset=1048576</code></td><td>Attaches the file system read-only (<code>ro</code>) from a file (<code>loop</code>), starting at byte 1,048,576 (sector 2048 × 512 bytes).</td></tr><tr><td><code>find /mnt/usb -type f</code></td><td>Lists every file the operating system can see.</td></tr><tr><td><code>sudo umount /mnt/usb</code></td><td>Detaches it again.</td></tr></tbody></table>
 <p><b>B. What the image holds.</b> List every entry the file system still records.</p>
 <pre><code>fls -r -p -o 2048 belmont_usb01.img</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>fls</code></td><td>Lists the file names the file system records, including deleted ones.</td></tr><tr><td><code>-r -p</code></td><td>Goes through every folder (<code>-r</code>) and shows each file's full path (<code>-p</code>).</td></tr></tbody></table>
 <p>An entry marked <code>*</code> is deleted: its directory entry is flagged as free, but the data may still be there. The number before each name is its address, which the next tools use.</p>
 <details><summary>Check your answer</summary><p>The mount shows <b>4</b> files. <code>fls</code> shows <b>5</b>. The extra one is <code>NOTES/helpdesk_call_note.txt</code>, address 44, marked <code>*</code>.</p></details>
 
@@ -64,12 +68,15 @@ sudo umount /mnt/usb</code></pre>
 <pre><code>icat -o 2048 belmont_usb01.img 44
 icat -o 2048 belmont_usb01.img 44 | sha256sum
 istat -z America/Jamaica -o 2048 belmont_usb01.img 44</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>icat … 44</code></td><td>Outputs the content of entry 44, even if it is deleted.</td></tr><tr><td><code>| sha256sum</code></td><td>Hashes that content.</td></tr><tr><td><code>istat -z America/Jamaica … 44</code></td><td>Shows the entry's details: names, size, times and where its data sits. <code>-z</code> sets the time zone the times were written in.</td></tr></tbody></table>
 <p><b>The file that lies about its type.</b> Every file type starts with a known signature. A PDF starts <code>25 50 44 46</code> (“%PDF”).</p>
 <pre><code>icat -o 2048 belmont_usb01.img 41 | xxd | head -2
 icat -o 2048 belmont_usb01.img 41 | file -</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>xxd | head -2</code></td><td>Shows the first bytes as hex, where the file signature is.</td></tr><tr><td><code>file -</code></td><td>Names the file type from its content. <code>-</code> means "read from the pipe".</td></tr></tbody></table>
 <p><b>The odd-hour file.</b> Compare the two billing exports. The September export is your control.</p>
 <pre><code>istat -z America/Jamaica -o 2048 belmont_usb01.img 23 | grep -E 'Name|Written'
 istat -z America/Jamaica -o 2048 belmont_usb01.img 27 | grep -E 'Name|Written'</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>grep -E &#x27;Name|Written&#x27;</code></td><td>Keeps only the name and last-written lines from istat's output.</td></tr></tbody></table>
 <div class="callout warn"><b>Time zones.</b> FAT stores local time with no zone. Without <code>-z</code>, The Sleuth Kit prints the stored digits with your VM's zone name, often “(UTC)”, which is not true here. <code>-z America/Jamaica</code> tells it the stick was written in Jamaica time (UTC−5), so the label reads “(EST)”.</div>
 <details><summary>Check your answer</summary>
 <p><b>Deleted:</b> <code>helpdesk_call_note.txt</code>, written 6 Oct 21:12 (local). A note that a caller claiming to be the “Kingston IT helpdesk” asked the writer to open an emailed link and read out a six-digit code, and the screen flickered. It ends “Delete this note once I have reported it.” In <code>istat</code> the short name begins with “_”: FAT marks a deleted entry by overwriting the first character. This is a social-engineering lead, not a conclusion.</p>
@@ -80,6 +87,7 @@ istat -z America/Jamaica -o 2048 belmont_usb01.img 27 | grep -E 'Name|Written'</
 <h2>Task 5: a timeline (8 minutes)</h2>
 <pre><code>fls -r -m / -z America/Jamaica -o 2048 belmont_usb01.img > body.txt
 mactime -b body.txt -z UTC -d | grep 'm..b'</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>fls -m / … &gt; body.txt</code></td><td>Writes every time for every entry into a "body file". <code>></code> saves the output to a file instead of the screen.</td></tr><tr><td><code>mactime -b body.txt -z UTC -d</code></td><td>Sorts the body file into one timeline and converts it to UTC. <code>-d</code> separates the columns with commas.</td></tr><tr><td><code>grep &#x27;m..b&#x27;</code></td><td>Keeps the rows where the modified (m) and born (b) times are set.</td></tr></tbody></table>
 <p><code>fls -m</code> writes every time into a body file; <code>mactime</code> sorts them into one timeline and, with <code>-z UTC</code>, converts them to UTC so they line up with the Lab 3 logs. In the type column <code>m</code> is modified, <code>a</code> accessed, <code>c</code> changed and <code>b</code> born (created); the <code>grep</code> keeps the modified-and-created rows. The three rows at 5 Oct 21:00:04 (the volume label and two folders) show when the exhibit was built and can be ignored.</p>
 <details><summary>Check your answer</summary><p>In UTC: billing export 30 Sep 22:02:00 · scan_0412.pdf 3 Oct 19:05:00 · handover_notes.txt 5 Oct 21:40:00 · helpdesk_call_note.txt (deleted) 7 Oct 02:12:00 · customer_accounts csv <b>8 Oct 07:14:06</b>. Notice that the note written “Tues 6 Oct, about 9pm” local is 7 Oct in UTC.</p></details>
 
