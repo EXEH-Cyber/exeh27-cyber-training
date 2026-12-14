@@ -48,7 +48,7 @@ md5sum belmont_usb01.img</code></pre>
 fsstat -o 2048 belmont_usb01.img | head -20</code></pre>
 <table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>mmls</code></td><td>Lists the partitions in a disk image and where each starts, in sectors.</td></tr><tr><td><code>fsstat -o 2048</code></td><td>Describes the file system that starts at sector 2048: type, label, volume ID and cluster size.</td></tr><tr><td><code>| head -20</code></td><td>Shows only the first 20 lines.</td></tr></tbody></table>
 <p><code>mmls</code> lists the partitions. <code>-o 2048</code> tells each Sleuth Kit tool where the file system starts, in sectors. Record the partition table type, where the partition starts, the file system and the volume label and ID.</p>
-<details><summary>Check your answer</summary><p>DOS (MBR) table. One FAT32 partition from sector 2048, 129,024 sectors. Volume label <b>BILLING_BKP</b>, volume ID <b>0x5e1b0a11</b>. Keep that ID: Lab 6 uses it.</p></details>
+<details><summary>Check your answer</summary><p>DOS (MBR) table. One FAT32 partition from sector 2048, 129,024 sectors. Volume label <b>BILLING_BKP</b>, volume ID <b>0x5e1b0a11</b>. Keep that ID: Lab 7 uses it.</p></details>
 
 <h2>Task 3: two views of one stick (12 minutes)</h2>
 <p><b>A. What the operating system shows.</b> Mount it read-only and list the files.</p>

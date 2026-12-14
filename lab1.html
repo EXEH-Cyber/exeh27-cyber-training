@@ -16,12 +16,12 @@
 <section class="phead pad"><div class="wrap">
 <p class="kicker">Day 1: Detection · Lab 1</p>
 <h1>Triage and hunt in the practice evidence</h1>
-<p class="lede">Find one real alert among the noise and prove it three ways, then hunt a beacon in a packet capture. Everything runs on your Kali VM with tools that are already installed.</p>
+<p class="lede">Find one real alert among the noise and prove it from a second source, then hunt a beacon in the Zeek logs, the same records Security Onion searches. Everything runs on your Kali VM with tools that are already installed.</p>
 </div></section>
 
 <main class="section pad"><div class="wrap lab">
-<div class="meta"><span>About 90 minutes</span><span>Kali Linux VM</span><span>jq · grep · awk · tshark · Wireshark</span><span>Optional · nothing is handed in</span></div>
-<p style="margin-top:14px"><a class="btn solid" href="EXEH27-lab1-evidence.zip" download>Download the evidence files (zip, 1.4 MB)</a> <a class="btn" href="setup.html">Lab set-up</a> <a class="btn" href="EXEH27-Lab-1.pdf" download>Lab guide (PDF)</a></p>
+<div class="meta"><span>About 90 minutes</span><span>Kali Linux VM</span><span>jq · grep · awk · sort</span><span>Optional · nothing is handed in</span></div>
+<p style="margin-top:14px"><a class="btn solid" href="EXEH27-lab1-evidence.zip" download>Download the evidence files (zip)</a> <a class="btn" href="setup.html">Lab set-up</a> <a class="btn" href="EXEH27-Lab-1.pdf" download>Lab guide (PDF)</a></p>
 
 <h2>Start your VM</h2>
 <ol>
@@ -35,13 +35,13 @@
 
 <h2>Before you start</h2>
 <ol>
-<li>Copy the zip into your Kali VM and unzip it into a working folder:
+<li>Unzip the evidence into a working folder and check it:
 <pre><code>mkdir -p ~/lab1 && cd ~/lab1
 unzip ~/Downloads/EXEH27-lab1-evidence.zip
 sha256sum -c sha256sums.txt</code></pre>
 <table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>mkdir -p ~/lab1 &amp;&amp; cd ~/lab1</code></td><td>Makes a folder called lab1 in your home folder (<code>-p</code>: no error if it already exists), then moves into it. <code>&&</code> runs the second command only if the first worked.</td></tr><tr><td><code>unzip ~/Downloads/…zip</code></td><td>Extracts the evidence files into the current folder. <code>~</code> means your home folder.</td></tr><tr><td><code>sha256sum -c sha256sums.txt</code></td><td>Recalculates each file's SHA-256 hash and checks it against the list. <b>OK</b> means the file is unchanged.</td></tr></tbody></table>
 Every line should end in <b>OK</b>. Never edit the evidence: work on your copy.</li>
-<li><b>Time rule.</b> All the evidence is in UTC. Put <code>TZ=UTC</code> in front of every tshark command so the times match the firewall log. Jamaica is UTC−5 all year, so 23:47 UTC is 18:47 in Jamaica.</li>
+<li><b>Time rule.</b> All the evidence is in UTC: Zeek times end in <b>Z</b>. Jamaica is UTC−5 all year, so 23:47 UTC is 18:47 in Jamaica.</li>
 </ol>
 
 <table>
@@ -50,8 +50,8 @@ Every line should end in <b>OK</b>. Never edit the evidence: work on your copy.<
 <tr><td><code>practice_auth.log</code></td><td>SSH log from a different server, for the warm-up</td><td>Warm-up</td></tr>
 <tr><td><code>belmont_alerts.json</code></td><td>The alerting tool's export: twelve alerts from the shift</td><td>A</td></tr>
 <tr><td><code>fw-edge-01.log</code></td><td>The edge firewall's connection log for the same window</td><td>A</td></tr>
-<tr><td><code>firstwatch_edge.pcap</code></td><td>Packets captured at the firewall for the same window</td><td>A</td></tr>
-<tr><td><code>belmont_edge_extended.pcap</code></td><td>A longer capture of the whole evening</td><td>B</td></tr>
+<tr><td><code>zeek/conn.log</code></td><td>One line per connection: who, to whom, when, how long, how many bytes</td><td>B</td></tr>
+<tr><td><code>zeek/dns.log</code>, <code>ssl.log</code>, <code>http.log</code>, <code>files.log</code></td><td>Name lookups, encrypted sessions (with the server name), web requests, and files seen in transit</td><td>B</td></tr>
 <tr><td><code>fw-edge-01_extended.log</code></td><td>The firewall log for the whole evening</td><td>B</td></tr>
 </tbody></table>
 
@@ -63,7 +63,7 @@ grep -c "Failed password" practice_auth.log</code></pre>
 <ol><li>Which lines worry you, and why? How many, how fast, from where, and what happened afterwards?</li><li>Suspicious or malicious? What is your evidence for that word?</li><li>What would you check next?</li></ol>
 <details><summary>Check your answer</summary><p>Five failed passwords from one external address, 192.0.2.88, in nine seconds, trying root, admin and a user that does not exist, then <b>Accepted password for root</b> from the same address two seconds later. The real users log in with keys from internal addresses. That is a brute force that worked: escalate, contain (block the source, change the credential), preserve the logs, then find out what root did next.</p></details>
 
-<h2>Part A: one alert, three ways (25 minutes)</h2>
+<h2>Part A: one alert, two sources (20 minutes)</h2>
 <h3>A1. Triage the alert export</h3>
 <p>Find the one alert that is both high severity and still unacknowledged.</p>
 <pre><code>jq '.[] | select(.severity=="high" and .acknowledged==false)' belmont_alerts.json</code></pre>
@@ -79,64 +79,47 @@ grep -c "Failed password" practice_auth.log</code></pre>
 <pre><code>grep "SYN_RECV" fw-edge-01.log
 grep "SYN_RECV" fw-edge-01.log | awk -F'src=' '{print $2}' | awk '{print $1}' | sort -u | wc -l</code></pre>
 <table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>grep &quot;SYN_RECV&quot; fw-edge-01.log</code></td><td>Shows the lines where the firewall saw a connection opened but never completed: the mark of a SYN flood.</td></tr><tr><td><code>awk -F&#x27;src=&#x27; &#x27;{print $2}&#x27;</code></td><td>Splits each line at <code>src=</code> and keeps the part after it, which starts with the source address.</td></tr><tr><td><code>awk &#x27;{print $1}&#x27;</code></td><td>Keeps only the first word of that: the address itself.</td></tr><tr><td><code>sort -u</code></td><td>Sorts the addresses and removes duplicates.</td></tr><tr><td><code>wc -l</code></td><td>Counts the lines left: the number of distinct sources.</td></tr></tbody></table>
-<ol><li>How many distinct sources, and over what time span?</li><li>How far apart do the normal ALLOW lines earlier in the log arrive, and what is their state?</li></ol>
-<details><summary>Check your answer</summary><p><b>Six</b> sources (45.142.213.21, 194.147.78.3, 101.99.65.142, 77.83.36.9, 185.220.101.47, 91.219.236.18) between 23:46:59.600 and 23:47:02.000, a 2.4-second window. Normal connections earlier arrive 10–20 seconds apart and every one is ESTABLISHED.</p></details>
+<ol><li>How many distinct sources, and over what time span?</li><li>How far apart do the normal ALLOW lines earlier in the log arrive, and what is their state?</li><li>The alert and the firewall log agree. Why does a second, independent source matter more than the alert alone?</li></ol>
+<details><summary>Check your answer</summary><p><b>Six</b> sources (45.142.213.21, 194.147.78.3, 101.99.65.142, 77.83.36.9, 185.220.101.47, 91.219.236.18) between 23:46:59.600 and 23:47:02.000, a 2.4-second window. Normal connections earlier arrive 10–20 seconds apart and every one is ESTABLISHED. Two independent sources agreeing turns a suspicion into a <b>finding</b>: an alert can be wrong, but it is unlikely that the alerting tool and the firewall are wrong in the same way at the same instants. Next: rate-limit or drop the SYNs at the edge, preserve the evidence, and stay alert, because a flood can be a distraction from something quieter.</p></details>
 
-<h3>A3. Confirm it in the packets</h3>
-<pre><code>TZ=UTC tshark -r firstwatch_edge.pcap -Y "tcp.flags.syn==1 && tcp.flags.ack==0" -T fields -e frame.time_relative -e ip.src -e tcp.dstport</code></pre>
-<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>TZ=UTC</code></td><td>Shows times in UTC for this one command.</td></tr><tr><td><code>tshark -r firstwatch_edge.pcap</code></td><td>Reads a saved packet capture. tshark is the command-line version of Wireshark.</td></tr><tr><td><code>-Y &quot;tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0&quot;</code></td><td>A display filter: keeps only packets with SYN set and ACK not set, which is the first packet of a new connection. <code>&&</code> means "and".</td></tr><tr><td><code>-T fields -e …</code></td><td>Prints only the fields you name: <code>frame.time_relative</code> (seconds since the capture started), <code>ip.src</code> (who sent it) and <code>tcp.dstport</code> (the port it was aimed at).</td></tr></tbody></table>
-<p>The filter keeps only opening SYNs. Read the time column before you count rows: it returns more than six on purpose. To see it visually, open the file in Wireshark and apply the same filter.</p>
-<ol><li>How many rows, and how many cluster tightly in time?</li><li>Do the clustered sources match the six from A2?</li><li>Why does seeing the same six in all three sources matter more than seeing them in one?</li></ol>
-<details><summary>Check your answer</summary><p>Nine rows. Three ordinary clients at 0, 20 and 40 seconds each complete their handshake. Six lone SYNs cluster between 414.6 and 417.0 seconds and nothing completes them: the same six addresses, the same target, the same instants as the firewall log. Three independent sources agreeing turns a suspicion into a <b>finding</b>. Next: rate-limit or drop the SYNs at the edge, preserve the evidence, and stay alert, because a flood can be a distraction from something quieter.</p></details>
-
-<h2>Part B: hunt the beacon (45 minutes)</h2>
-<p><b>Hypothesis:</b> a workstation is checking in with an outside server at regular intervals. No alert fired for it. Test the hypothesis with the extended capture and firewall log.</p>
-<pre><code>TZ=UTC capinfos -c -a -e belmont_edge_extended.pcap</code></pre>
-<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>capinfos</code></td><td>Summarises a capture file without opening it.</td></tr><tr><td><code>-c -a -e</code></td><td>Packet count, time of the first packet and time of the last packet.</td></tr></tbody></table>
+<h2>Part B: hunt the beacon in the Zeek logs (45 minutes)</h2>
+<p><b>Hypothesis:</b> a workstation is checking in with an outside server at regular intervals. No alert fired for it. Test the hypothesis with the Zeek logs and the extended firewall log.</p>
+<div class="callout"><b>About Zeek.</b> Zeek watches network traffic and writes one record per connection, lookup, request or file. Security Onion collects these records, and its Hunt and Dashboards pages search them. Here you search them with jq. Each line is one JSON record. Field names with dots, such as <code>id.orig_h</code> (who started the connection) and <code>id.resp_h</code> (who answered), must be written in quotes: <code>."id.orig_h"</code>. Zeek records the traffic's details, not its content.</div>
 
 <h3>B1. Find the odd one out by counting</h3>
-<pre><code>TZ=UTC tshark -r belmont_edge_extended.pcap \
-  -Y 'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.src==10.20.3.0/24' \
-  -T fields -e ip.src -e ip.dst | sort | uniq -c | sort -rn | head
+<pre><code>jq -r 'select(."id.orig_h"|startswith("10.20.3.")) | select(."id.resp_h"|startswith("10.")|not)
+  | [."id.orig_h", ."id.resp_h"] | @tsv' zeek/conn.log | sort | uniq -c | sort -rn | head
 
-TZ=UTC tshark -r belmont_edge_extended.pcap \
-  -Y 'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.src==10.20.3.0/24' \
-  -T fields -e ip.src -e ip.dst | sort -u | cut -f1 | uniq -c</code></pre>
-<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>\ at the end of a line</code></td><td>The command carries on on the next line. Type it as shown, or all on one line without the <code>\</code>.</td></tr><tr><td><code>ip.src==10.20.3.0/24</code></td><td>Only connections started by hosts in the workstation subnet (10.20.3.0 to 10.20.3.255).</td></tr><tr><td><code>-e ip.src -e ip.dst</code></td><td>Prints who started each new connection and where it went.</td></tr><tr><td><code>sort | uniq -c</code></td><td>Puts identical lines together, then counts each one.</td></tr><tr><td><code>sort -rn | head</code></td><td>Sorts by that count, biggest first (<code>-r</code> reverse, <code>-n</code> as numbers), and shows the first ten.</td></tr><tr><td><code>sort -u | cut -f1 | uniq -c</code></td><td>Second command: keeps each source and destination pair once, keeps only the source column, then counts how many different destinations each source used.</td></tr></tbody></table>
-<p>The first command counts new connections by source and destination. The second counts how many different destinations each internal host uses.</p>
-<details><summary>Check your answer</summary><p>10.20.3.22 made <b>75</b> connections to 192.0.2.140; the next busiest pair has 10. Every other host talks to six destinations; 10.20.3.22 talks to only one. That is a lead, not a verdict.</p></details>
+jq -r 'select(."id.orig_h"|startswith("10.20.3.")) | select(."id.resp_h"|startswith("10.")|not)
+  | [."id.orig_h", ."id.resp_h"] | @tsv' zeek/conn.log | sort -u | cut -f1 | uniq -c</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>select(.&quot;id.orig_h&quot;|startswith(&quot;10.20.3.&quot;))</code></td><td>Keeps connections started by a host in the workstation subnet.</td></tr><tr><td><code>select(.&quot;id.resp_h&quot;|startswith(&quot;10.&quot;)|not)</code></td><td>…and going outside the company: the answering address does <b>not</b> start with 10.</td></tr><tr><td><code>[.&quot;id.orig_h&quot;, .&quot;id.resp_h&quot;] | @tsv</code></td><td>Prints the two addresses as tab-separated columns. <code>-r</code> prints plain text, not JSON.</td></tr><tr><td><code>sort | uniq -c | sort -rn | head</code></td><td>Groups identical pairs, counts each one, sorts by the count, biggest first, and shows the top ten.</td></tr><tr><td><code>sort -u | cut -f1 | uniq -c</code></td><td>Second command: keeps each pair once, keeps the source column, then counts how many different outside addresses each host used.</td></tr></tbody></table>
+<details><summary>Check your answer</summary><p>10.20.3.22 made <b>75</b> connections to 192.0.2.140; the next busiest pair has 10. Every other workstation talks to six outside addresses; 10.20.3.22 talks to only <b>two</b>: 192.0.2.140, and 203.0.113.45 once. Note that second address: Day 3 comes back to it. So far this is a lead, not a verdict.</p></details>
 
-<h3>B2. Fingerprint it: interval, size and server name</h3>
-<pre><code># gap in seconds between each new connection, and how often each gap occurs
-TZ=UTC tshark -r belmont_edge_extended.pcap \
-  -Y 'ip.dst==192.0.2.140 && tcp.flags.syn==1 && tcp.flags.ack==0' \
-  -T fields -e frame.time_epoch | awk 'NR>1{printf "%.0f\n",$1-p}{p=$1}' | sort -n | uniq -c
+<h3>B2. Fingerprint it: timing and size</h3>
+<pre><code># gap in seconds between each connection to the address, and how often each gap occurs
+jq -r 'select(."id.resp_h"=="192.0.2.140") | .ts' zeek/conn.log \
+  | TZ=UTC date -f - +%s.%N | awk 'NR>1{printf "%.0f\n",$1-p}{p=$1}' | sort -n | uniq -c
 
-# size of each encrypted session's first packet, and the server name it asks for
-TZ=UTC tshark -r belmont_edge_extended.pcap \
-  -Y 'ip.dst==192.0.2.140 && tls.handshake.type==1' \
-  -T fields -e frame.len -e tls.handshake.extensions_server_name | sort | uniq -c</code></pre>
-<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code># …</code></td><td>A comment line. The shell ignores it; it is there to explain the command below it.</td></tr><tr><td><code>ip.dst==192.0.2.140</code></td><td>Only packets going to the suspicious address.</td></tr><tr><td><code>-e frame.time_epoch</code></td><td>Each packet's time as seconds since 1970, which is easy to subtract.</td></tr><tr><td><code>awk &#x27;NR&gt;1{printf &quot;%.0f\n&quot;,$1-p}{p=$1}&#x27;</code></td><td>From the second line on, prints the gap since the previous connection, rounded to whole seconds. <code>p</code> remembers the previous time.</td></tr><tr><td><code>sort -n | uniq -c</code></td><td>Counts how often each gap occurs.</td></tr><tr><td><code>tls.handshake.type==1</code></td><td>The TLS Client Hello: the first packet of each encrypted session.</td></tr><tr><td><code>-e frame.len -e tls.handshake.extensions_server_name</code></td><td>The packet's size in bytes, and the server name the client asks for (the SNI), which is not encrypted.</td></tr></tbody></table>
-<p>For contrast, run the gap command for an ordinary host: change the filter to <code>ip.src==10.20.3.31 && tcp.flags.syn==1 && tcp.flags.ack==0</code>.</p>
-<p>Write one sentence: what the pattern is <b>consistent with</b>, and what you <b>cannot</b> say.</p>
-<details><summary>Check your answer</summary><p>Gaps cluster tightly around <b>60 seconds</b> (58–62). All 74 encrypted sessions start with a 155-byte packet asking for <b>cdn.beltsync-app.net</b>. The ordinary host's gaps are scattered and its packet sizes vary. Good wording: "consistent with automated check-ins about every 60 seconds". You cannot say it is malware from this alone: you need the program behind it.</p></details>
+# bytes sent and received in each connection
+jq -r 'select(."id.resp_h"=="192.0.2.140") | [.service, .orig_bytes, .resp_bytes] | @tsv' zeek/conn.log | sort | uniq -c</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code># …</code></td><td>A comment line. The shell ignores it.</td></tr><tr><td><code>.ts</code></td><td>The connection's start time, such as 2026-10-07T22:41:04.760000Z.</td></tr><tr><td><code>TZ=UTC date -f - +%s.%N</code></td><td>Converts each time into seconds since 1970 (with fractions), which is easy to subtract. <code>-f -</code> reads the times from the pipe.</td></tr><tr><td><code>awk &#x27;NR&gt;1{printf &quot;%.0f\n&quot;,$1-p}{p=$1}&#x27;</code></td><td>From the second line on, prints the gap since the previous connection, rounded to whole seconds. <code>p</code> remembers the previous time.</td></tr><tr><td><code>sort -n | uniq -c</code></td><td>Counts how often each gap occurs.</td></tr><tr><td><code>\ at the end of a line</code></td><td>The command carries on on the next line.</td></tr><tr><td><code>.service, .orig_bytes, .resp_bytes</code></td><td>The protocol Zeek recognised, the bytes the workstation sent, and the bytes the server sent back.</td></tr></tbody></table>
+<p>For contrast, run both commands for an ordinary host: replace the first <code>select( … )</code> with <code>select(."id.orig_h"=="10.20.3.31" and .service=="ssl")</code>.</p>
+<details><summary>Check your answer</summary><p>Gaps cluster tightly around <b>60 seconds</b> (58–62); the single 1-second gap is the first plain-web check followed by the first encrypted session. All 74 encrypted sessions send exactly <b>318 bytes</b> and receive <b>215</b>. The ordinary host's gaps are scattered and its sizes vary. Good wording: "consistent with automated check-ins about every 60 seconds".</p></details>
 
-<h3>B3. Read the one conversation that is not encrypted</h3>
-<pre><code>TZ=UTC tshark -r belmont_edge_extended.pcap -Y http.request \
-  -T fields -e frame.time -e ip.src -e ip.dst -e http.host -e http.request.uri -e http.user_agent
-tshark -r belmont_edge_extended.pcap -Y http.request -T fields -e tcp.stream
-tshark -r belmont_edge_extended.pcap -q -z follow,tcp,ascii,&lt;stream number&gt;</code></pre>
-<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>-Y http.request</code></td><td>Only unencrypted web requests.</td></tr><tr><td><code>-e frame.time … -e http.user_agent</code></td><td>Prints the time, source, destination, the site asked for (<code>http.host</code>), the page (<code>http.request.uri</code>) and the program that says it made the request (<code>http.user_agent</code>).</td></tr><tr><td><code>-e tcp.stream</code></td><td>The number Wireshark gives each TCP conversation.</td></tr><tr><td><code>-q -z follow,tcp,ascii,&amp;lt;stream number&amp;gt;</code></td><td><code>-q</code> hides the packet list; <code>-z follow</code> prints that one conversation as readable text. Replace <code>&lt;stream number&gt;</code> with the number from the previous command, without the angle brackets.</td></tr></tbody></table>
-<p>In Wireshark: filter on <code>http</code>, right-click the request, then Follow › TCP Stream.</p>
-<details><summary>Check your answer</summary><p>One request at 22:41:04 UTC from 10.20.3.22: <code>GET /check?id=BRU-WS-0322</code> to cdn.beltsync-app.net with user agent <b>BeltSync/1.0</b> (stream 13). The reply tells the host <code>interval=60</code>, <code>proto=tls</code>, <code>next=443</code>: check in every 60 seconds over TLS. That explains the pattern in B2.</p></details>
+<h3>B3. What the metadata names</h3>
+<pre><code>jq -r '.server_name' zeek/ssl.log | sort | uniq -c | sort -rn
+jq -r 'select(.server_name=="cdn.beltsync-app.net") | ."id.orig_h"' zeek/ssl.log | sort | uniq -c
+jq -c '[.ts, ."id.orig_h", .host, .uri, .user_agent, .status_code]' zeek/http.log</code></pre>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>.server_name</code></td><td>The server name an encrypted session asked for (the SNI). It is sent before encryption starts, so Zeek can record it.</td></tr><tr><td><code>select(.server_name==&quot;…&quot;) | .&quot;id.orig_h&quot;</code></td><td>Which hosts asked for that name.</td></tr><tr><td><code>jq -c […] zeek/http.log</code></td><td>Each unencrypted web request on one line: time, host, site, page, the program that says it made the request (<code>user_agent</code>), and the reply code.</td></tr></tbody></table>
+<details><summary>Check your answer</summary><p><b>cdn.beltsync-app.net</b> appears in 74 sessions, every one from 10.20.3.22; no other host asks for it. http.log has two requests, both with the user agent <b>BeltSync/1.0</b>: <code>GET /check?id=BRU-WS-0322</code> to cdn.beltsync-app.net at 22:41:04, and at 23:20:31 a download of <code>bsync_update_1.3.zip</code> from <b>files.beltsync-app.net</b> (203.0.113.45). files.log records its size and hashes. What the reply said, and what is inside the zip, are not in these logs: that needs the packets, on Day 3.</p></details>
 
 <h3>B4. Line it up with the firewall</h3>
 <pre><code>grep -c 'dst=192.0.2.140' fw-edge-01_extended.log
 grep 'dst=192.0.2.140' fw-edge-01_extended.log | sed -n '1p;$p'
 grep -n '23:4[67]' fw-edge-01_extended.log | grep -E '10.20.3.22|198.51.100.7'</code></pre>
 <table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>grep -c &#x27;dst=192.0.2.140&#x27;</code></td><td>Counts the firewall lines to the suspicious address.</td></tr><tr><td><code>sed -n &#x27;1p;$p&#x27;</code></td><td>Prints only the first and last lines: when it started and when it stopped.</td></tr><tr><td><code>grep -n &#x27;23:4[67]&#x27;</code></td><td>Lines from 23:46 or 23:47, with their line numbers (<code>-n</code>). <code>[67]</code> matches either digit.</td></tr><tr><td><code>grep -E &#x27;10.20.3.22|198.51.100.7&#x27;</code></td><td>Keeps the lines that mention either address. <code>-E</code> lets <code>|</code> mean "or".</td></tr></tbody></table>
-<p>Does the firewall agree with the capture? What was the beacon doing while the SYN flood from Part A was happening?</p>
-<details><summary>Check your answer</summary><p>75 firewall lines to the address, first 22:41:04 and last 23:54:04 UTC: the same as the capture. The beacon kept checking in either side of the flood (23:46:05 and 23:47:05). <b>Confirmed</b> (two sources): the workstation contacted 192.0.2.140 about every 60 seconds from 22:41 to 23:54 UTC, through the flood. <b>Assessed</b>: the flood may have been timed to distract. <b>Not shown</b>: what the traffic carried or who runs the server.</p></details>
+<p>Does the firewall agree with Zeek? What was the beacon doing while the SYN flood from Part A was happening?</p>
+<details><summary>Check your answer</summary><p>75 firewall lines to the address, first 22:41:04 and last 23:54:04 UTC: the same as conn.log. The beacon kept checking in either side of the flood (23:46:05 and 23:47:05). <b>Confirmed</b> (two sources): the workstation contacted 192.0.2.140 about every 60 seconds from 22:41 to 23:54 UTC, through the flood, by a program calling itself BeltSync. <b>Assessed</b>: the flood may have been timed to distract. <b>Not shown</b>: what the traffic carried, what the downloaded file contains, or who runs the servers.</p></details>
 
 <h2>Write two findings</h2>
 <p>Write one finding for Part A and one for Part B, using the five-part format from the slides: <b>what happened</b>, <b>evidence</b>, <b>what is affected</b>, <b>recommended action</b>, and <b>confidence</b>. Keep each to five short lines. If someone else could not act on it, rewrite it.</p>

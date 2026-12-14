@@ -20,7 +20,7 @@
 </div></section>
 
 <main class="section pad"><div class="wrap lab">
-<div class="meta"><span>About 90 minutes</span><span>Kali Linux VM</span><span>jq · grep · tshark · base64</span><span>Optional · nothing is handed in</span></div>
+<div class="meta"><span>About 90 minutes</span><span>Kali Linux VM</span><span>jq · grep · base64</span><span>Optional · nothing is handed in</span></div>
 <p style="margin-top:14px"><a class="btn solid" href="EXEH27-lab3-evidence.zip" download>Download the evidence files (zip, 1.4 MB)</a> <a class="btn" href="setup.html">Lab set-up</a> <a class="btn" href="EXEH27-Lab-3.pdf" download>Lab guide (PDF)</a></p>
 
 <h2>Start your VM</h2>
@@ -53,7 +53,7 @@
 <tr><td><code>bru-ws-0322_events.jsonl</code></td><td>Workstation BRU-WS-0322 (Windows events)</td><td>UTC</td></tr>
 <tr><td><code>ad-dc-01_security.jsonl</code></td><td>Domain controller security log</td><td>UTC</td></tr>
 <tr><td><code>fw-edge-01_extended.log</code></td><td>Edge firewall</td><td>UTC</td></tr>
-<tr><td><code>belmont_edge_extended.pcap</code></td><td>Edge packet capture</td><td>Use <code>TZ=UTC</code></td></tr>
+<tr><td><code>http.log</code></td><td>Zeek record of web requests at the edge</td><td>UTC</td></tr>
 <tr><td><code>belmont_alerts.json</code></td><td>Alert queue</td><td>UTC</td></tr>
 </tbody></table>
 
@@ -63,11 +63,10 @@ unzip ~/Downloads/EXEH27-lab3-evidence.zip
 sha256sum -c sha256sums.txt
 jq -r '.event_id' ad-dc-01_security.jsonl | sort | uniq -c
 jq -r '.event_id' bru-ws-0322_events.jsonl | sort | uniq -c
-TZ=UTC capinfos -c -a -e belmont_edge_extended.pcap
 date -u -d '2026-10-07T17:19:44-05:00' +%FT%TZ</code></pre>
-<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>mkdir -p ~/lab3 &amp;&amp; cd ~/lab3</code></td><td>Makes a lab3 folder in your home folder and moves into it.</td></tr><tr><td><code>unzip …</code></td><td>Extracts the evidence files here.</td></tr><tr><td><code>sha256sum -c sha256sums.txt</code></td><td>Checks every file against its recorded hash. Every line should say OK.</td></tr><tr><td><code>jq -r &#x27;.event_id&#x27; … | sort | uniq -c</code></td><td>The logs are JSON Lines: one event per line. This prints each event's ID (<code>-r</code>: as plain text), then counts how many of each.</td></tr><tr><td><code>TZ=UTC capinfos -c -a -e</code></td><td>Packet count, first and last packet times of the capture, in UTC.</td></tr><tr><td><code>date -u -d &#x27;…&#x27; +%FT%TZ</code></td><td>Converts a time with an offset into UTC. <code>-d</code> is the time to convert, <code>-u</code> shows the result in UTC, and <code>+%FT%TZ</code> sets the format, for example 2026-10-07T22:19:44Z.</td></tr></tbody></table>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>mkdir -p ~/lab3 &amp;&amp; cd ~/lab3</code></td><td>Makes a lab3 folder in your home folder and moves into it.</td></tr><tr><td><code>unzip …</code></td><td>Extracts the evidence files here.</td></tr><tr><td><code>sha256sum -c sha256sums.txt</code></td><td>Checks every file against its recorded hash. Every line should say OK.</td></tr><tr><td><code>jq -r &#x27;.event_id&#x27; … | sort | uniq -c</code></td><td>The logs are JSON Lines: one event per line. This prints each event's ID (<code>-r</code>: as plain text), then counts how many of each.</td></tr><tr><td><code>date -u -d &#x27;…&#x27; +%FT%TZ</code></td><td>Converts a time with an offset into UTC. <code>-d</code> is the time to convert, <code>-u</code> shows the result in UTC, and <code>+%FT%TZ</code> sets the format, for example 2026-10-07T22:19:44Z.</td></tr></tbody></table>
 <p>The last line converts a mail-log time to UTC. Use it for every mail time you record.</p>
-<details><summary>Check your answer</summary><p>All hashes OK. Domain controller: 24 × 4624 (logon), 6 × 4625 (failed logon), 11 × 4634 (logoff). Workstation: 26 × 4688 (new process), 1 × 4624, 1 × 4104 (PowerShell script), 1 × 4698 (scheduled task). Capture 22:35:00 to 23:54:38 UTC. 17:19:44−05:00 is <b>22:19:44Z</b>.</p></details>
+<details><summary>Check your answer</summary><p>All hashes OK. Domain controller: 24 × 4624 (logon), 6 × 4625 (failed logon), 11 × 4634 (logoff). Workstation: 26 × 4688 (new process), 1 × 4624, 1 × 4104 (PowerShell script), 1 × 4698 (scheduled task). 17:19:44−05:00 is <b>22:19:44Z</b>.</p></details>
 
 <h2>Task 2: the way in (10 minutes)</h2>
 <pre><code>grep -v 'attach=none' mail-gw-01_delivery.log
@@ -94,7 +93,7 @@ jq -c 'select(.event_id==4624 and .event_data.TargetUserName=="svc-reports") |
   [.["@timestamp"], .event_data.LogonType, .event_data.WorkstationName]' ad-dc-01_security.jsonl</code></pre>
 <table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>select(.event_id==4625)</code></td><td>Failed logons, with the time, account, workstation and SubStatus (the reason code: 0xC000006A means wrong password).</td></tr><tr><td><code>.event_data.CommandLine?</code></td><td>The <code>?</code> skips events that have no command line instead of stopping with an error.</td></tr><tr><td><code>test(&quot;net use&quot;)</code></td><td><code>net use</code> connects to a network share and can take a password, so repeated runs are password guesses.</td></tr><tr><td><code>grep &#x27;src=10.20.3.22&#x27; … | grep -v 192.0.2.140</code></td><td>The workstation's firewall lines, leaving out the beacon traffic.</td></tr><tr><td><code>select(.event_id==4624 and …==&quot;svc-reports&quot;)</code></td><td>Successful logons by the service account. Logon type 3 is a network logon.</td></tr></tbody></table>
 <p>Two other accounts also have failures. Give each a verdict (related, unrelated or unknown) and a reason.</p>
-<details><summary>Check your answer</summary><p>From BRU-WS-0322, four <code>net use</code> password guesses against <b>svc-reports</b> between 22:31:10 and 22:33:38Z. The firewall shows SMB to the domain controller at the same seconds, the DC logs three failures, then a successful network logon (type 3) at <b>22:33:40Z</b>. Three sources agree: <b>confirmed</b>. j.reid at 21:52 is one slip on their own workstation followed by success: unrelated. m.clarke at 23:05 is two failures then success from their own workstation during the incident window: <b>unknown</b>, confirm with the user. Do not mark it related.</p></details>
+<details><summary>Check your answer</summary><p>From BRU-WS-0322, four <code>net use</code> password guesses against <b>svc-reports</b> between 22:31:10 and 22:33:38Z. The firewall shows SMB to the domain controller at the same seconds (the 23:20 line to 203.0.113.45 is a later step, seen again in Task 5), the DC logs three failures, then a successful network logon (type 3) at <b>22:33:40Z</b>. Three sources agree: <b>confirmed</b>. j.reid at 21:52 is one slip on their own workstation followed by success: unrelated. m.clarke at 23:05 is two failures then success from their own workstation during the incident window: <b>unknown</b>, confirm with the user. Do not mark it related.</p></details>
 
 <h2>Task 4: the foothold (10 minutes)</h2>
 <pre><code>jq -r 'select(.event_id==4688 and (.event_data.NewProcessName|test("powershell"))) |
@@ -111,12 +110,12 @@ jq -c 'select(.event_data.NewProcessName? and (.event_data.NewProcessName|test("
 
 <h2>Task 5: the network (10 minutes)</h2>
 <pre><code>grep -c 'dst=192.0.2.140' fw-edge-01_extended.log
-TZ=UTC tshark -r belmont_edge_extended.pcap -Y http.request -T fields -e frame.time -e ip.src -e http.host
+jq -c '[.ts, ."id.orig_h", .host, .uri, .user_agent]' http.log
 grep -n '23:4[67]' fw-edge-01_extended.log | grep -E '10.20.3.22|198.51.100.7'
 grep 'dst=192.0.2.140' fw-edge-01_extended.log | grep -v 'src=10.20.3.22' | wc -l</code></pre>
-<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>grep -c &#x27;dst=192.0.2.140&#x27;</code></td><td>Counts the firewall lines to the beacon address.</td></tr><tr><td><code>tshark … -Y http.request -T fields …</code></td><td>The unencrypted web request: time, source and site.</td></tr><tr><td><code>grep -n &#x27;23:4[67]&#x27; … | grep -E &#x27;…&#x27;</code></td><td>Lines from 23:46 or 23:47 that mention the workstation or the flood target, with line numbers.</td></tr><tr><td><code>grep -v &#x27;src=10.20.3.22&#x27; | wc -l</code></td><td>Lines to the beacon address from any <b>other</b> source. 0 means no other host contacted it.</td></tr></tbody></table>
+<table class="cmds"><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>grep -c &#x27;dst=192.0.2.140&#x27;</code></td><td>Counts the firewall lines to the beacon address.</td></tr><tr><td><code>jq -c &#x27;[.ts, .&quot;id.orig_h&quot;, .host, .uri, .user_agent]&#x27; http.log</code></td><td>Each web request Zeek recorded: time, the host that made it, the site, the page and the program that says it made it. Field names with dots go in quotes.</td></tr><tr><td><code>grep -n &#x27;23:4[67]&#x27; … | grep -E &#x27;…&#x27;</code></td><td>Lines from 23:46 or 23:47 that mention the workstation or the flood target, with line numbers.</td></tr><tr><td><code>grep -v &#x27;src=10.20.3.22&#x27; | wc -l</code></td><td>Lines to the beacon address from any <b>other</b> source. 0 means no other host contacted it.</td></tr></tbody></table>
 <p>Did your prediction hold? Does any other host reach the address? The flood and the beacon overlap in time: overlap is not the same as a connection. Label the "smokescreen" idea correctly.</p>
-<details><summary>Check your answer</summary><p>First contact <b>22:41:04Z</b>: the prediction holds to the second. 75 firewall lines (one HTTP check, then 74 TLS sessions about 60 seconds apart) to 23:54:04Z. No other host contacts 192.0.2.140 (the last command prints 0). The beacon carries on either side of the 23:47 flood. That the flood was timed to distract is <b>assessed</b>, not confirmed.</p></details>
+<details><summary>Check your answer</summary><p>First contact <b>22:41:04Z</b>: the prediction holds to the second. 75 firewall lines (one HTTP check, then 74 TLS sessions about 60 seconds apart) to 23:54:04Z. No other host contacts 192.0.2.140 (the last command prints 0). http.log shows the first check, <code>GET /check?id=BRU-WS-0322</code> with user agent BeltSync/1.0, and a second request at 23:20:31Z downloading <code>bsync_update_1.3.zip</code> from files.beltsync-app.net (203.0.113.45): note it as an indicator; Day 3 examines it. The beacon carries on either side of the 23:47 flood. That the flood was timed to distract is <b>assessed</b>, not confirmed.</p></details>
 
 <h2>Task 6: pull it together (20 minutes)</h2>
 <ol>
@@ -130,7 +129,7 @@ grep 'dst=192.0.2.140' fw-edge-01_extended.log | grep -v 'src=10.20.3.22' | wc -
 </ol>
 <details><summary>Compare with a model answer</summary>
 <p><b>1 Way in:</b> a zip attachment opened by t.campbell (assessed); run.cmd executed at 22:24:51Z (confirmed). <b>2 Actions:</b> guessed svc-reports' password and logged on to the domain controller at 22:33:40Z; hidden PowerShell at 22:36Z; task and Run key at 22:37Z; beacon every 60 s from 22:41Z to 23:54Z (all confirmed). <b>3 Active:</b> probably still beaconing, because the evidence ends at 23:54 and the task restarts it at logon (assessed). <b>4 Scope:</b> BRU-WS-0322, t.campbell, svc-reports, and the domain controller as the system they logged on to. No other host is shown, which is not the same as clear.</p>
-<p><b>Recommendation.</b> Preserve: capture BRU-WS-0322's memory, then image the disk, and hash both. Contain: isolate the workstation (powered on until memory is captured), block 192.0.2.140 at the edge, then remove the task and Run value and reset svc-reports and t.campbell. Scope: search every host for 192.0.2.140, BRU-Updater and BeltSync, and check svc-reports logons across the domain. Authorise: the incident commander, not the examiner alone. Cost: the user loses the workstation; waiting means the beacon carries on and restarts at every logon.</p>
+<p><b>Recommendation.</b> Preserve: capture BRU-WS-0322's memory, then image the disk, and hash both. Contain: isolate the workstation (powered on until memory is captured), block 192.0.2.140 and 203.0.113.45 at the edge, then remove the task and Run value and reset svc-reports and t.campbell. Scope: search every host for 192.0.2.140, BRU-Updater and BeltSync, and check svc-reports logons across the domain. Authorise: the incident commander, not the examiner alone. Cost: the user loses the workstation; waiting means the beacon carries on and restarts at every logon.</p>
 <p><b>Example rule:</b> three failed logons for one service account from a workstation, then a successful network logon, within 5 minutes, source not on an allow list: High. False alarms: a person mistyping a service password; reduce with an allow list of admin workstations.</p></details>
 
 <p class="note">Evidence and exercise adapted from the Institute of Cyber Science, Cyber Security and Defence 101 (Exercise Steady Hand). All data is fictional and uses documentation address ranges.</p>
